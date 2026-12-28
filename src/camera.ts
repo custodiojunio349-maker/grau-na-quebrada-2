@@ -16,17 +16,25 @@ export class Camera {
   /** diz se um ponto está fora das paredes */
   livre: ((x: number, z: number, y: number) => boolean) | null = null; private folga = 1;
   /** graus a mais (ou a menos) de abertura, escolhidos nos ajustes */ abre = 0; /** armado e a pé: câmera por cima do ombro, com a mira livre */ ombro = false; private om = 0; modo = 0; rumo = 0; private g = 0; private inc = 0; private solta = 9; private alvo = V(0, 1, -245); private treme = 0; private t = 0; private d = 4; private a = 1; private rola = 0; private pont = -1; private ux = 0; private uy = 0;
-  constructor(private cam: THREE.PerspectiveCamera, private altura: (x: number, z: number) => number, tela: HTMLElement) {
-    tela.addEventListener('pointerdown', e => { if (this.pont !== -1) return; this.pont = e.pointerId; this.ux = e.clientX; this.uy = e.clientY; try { tela.setPointerCapture(e.pointerId); } catch { /* sem captura */ } });
+  constructor(private cam: THREE.PerspectiveCamera, private altura: (x: number, z: number) => number, private tela: HTMLElement) {
+    addEventListener('mousemove', e => { if (!this.presa) return; if (this.pula) { this.pula = false; return; } /* o primeiro movimento vem com um salto */ this.g = volta(this.g - limita(e.movementX, -160, 160) * 0.0032); this.inc = limita(this.inc + limita(e.movementY, -160, 160) * 0.0024, -0.35, 1.0); this.solta = 0; });
+    document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement === tela) this.pula = true; else if (this.presa) this.prende(false); /* apertou Esc */ });
+    tela.addEventListener('pointerdown', e => { if (this.pont !== -1 || this.presa) return; this.pont = e.pointerId; this.ux = e.clientX; this.uy = e.clientY; try { tela.setPointerCapture(e.pointerId); } catch { /* sem captura */ } });
     tela.addEventListener('pointermove', e => { if (e.pointerId !== this.pont) return; this.g -= (e.clientX - this.ux) * 0.0065; this.inc = limita(this.inc + (e.clientY - this.uy) * 0.004, -0.35, 1.0); this.ux = e.clientX; this.uy = e.clientY; this.solta = 0; });
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) tela.addEventListener(n, e => { if (e.pointerId === this.pont) this.pont = -1; });
+  }
+  /** tecla F no PC: o mouse vira a câmera direto, sem segurar botão. Se o navegador não deixar prender o mouse, segue o cursor mesmo assim */
+  presa = false; private pula = false;
+  prende(v: boolean) {
+    if (v === this.presa) return; this.presa = v; this.solta = 0; const tela = this.tela; tela.style.cursor = v ? 'none' : '';
+    if (v) { this.pula = true; try { void Promise.resolve(tela.requestPointerLock?.()).catch(() => {}); } catch { /* sem trava: segue o cursor */ } } else if (document.pointerLockElement === tela) document.exitPointerLock();
   }
   bate(v: number) { this.treme = Math.max(this.treme, v); }
   /** direção pra onde a câmera olha, usada pra andar a pé */
   get olhar() { return this.rumo + this.g; }
   zera(rumo: number, p: THREE.Vector3) { this.rumo = rumo; this.g = this.inc = this.rola = 0; this.alvo.copy(p); }
   quadro(dt: number, o: Alvo) {
-    this.t += dt; if (this.pont === -1) this.solta += dt; this.treme *= Math.exp(-5 * dt); const t = this.t, n = (f: number) => Math.sin(t * f) * Math.sin(t * f * 0.37 + 1), v = Math.abs(o.v), k = limita((v - 9) / 25, 0, 1) * 0.02 + this.treme * 0.35, C = this.cam;
+    this.t += dt; if (this.pont === -1 && !this.presa) this.solta += dt; this.treme *= Math.exp(-5 * dt); const t = this.t, n = (f: number) => Math.sin(t * f) * Math.sin(t * f * 0.37 + 1), v = Math.abs(o.v), k = limita((v - 9) / 25, 0, 1) * 0.02 + this.treme * 0.35, C = this.cam;
     if (o.tipo === 'ape') { this.rumo += this.g; this.g = 0; if (v > 0.5 && this.solta > 0.8) this.rumo += volta(o.rumo - this.rumo) * suaviza(0.9, dt); } else if (o.tipo === 'moto') { this.rumo += volta(o.rumo - this.rumo) * suaviza(v > 2 ? 6.5 : 1.4, dt); if (this.solta > 1.4 && v > 2) { const q = Math.exp(-2.5 * dt); this.g = volta(this.g) * q; this.inc *= q; } }
     const m = MODOS[this.modo], primeira = m.d === 0 && !!o.olho; let fov = m.fov + (m.giro ? 0 : limita(v * 0.55, 0, 17));
     if (primeira) {

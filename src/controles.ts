@@ -2,11 +2,11 @@ import type { Entrada } from './fisica/moto';
 import { entradaVazia } from './fisica/moto';
 
 export type Acao = 'gas' | 'freioT' | 'freioD' | 'grau' | 'pe' | 'esq' | 'dir' | 'disco' | 'derrapa';
-const TECLAS: Record<string, Acao> = { KeyW: 'gas', ArrowUp: 'gas', KeyS: 'freioT', ArrowDown: 'freioT', KeyA: 'esq', ArrowLeft: 'esq', KeyD: 'dir', ArrowRight: 'dir', Space: 'grau', ShiftLeft: 'freioD', ShiftRight: 'freioD', KeyF: 'pe', KeyQ: 'disco', KeyX: 'derrapa' };
+const TECLAS: Record<string, Acao> = { KeyW: 'gas', ArrowUp: 'gas', KeyS: 'freioT', ArrowDown: 'freioT', KeyA: 'esq', ArrowLeft: 'esq', KeyD: 'dir', ArrowRight: 'dir', Space: 'grau', ShiftLeft: 'freioD', ShiftRight: 'freioD', KeyZ: 'pe', KeyQ: 'disco', KeyX: 'derrapa' };
 const limita = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 /** botões da direita e o pé: ação, texto, força regulável, tecla */
 const BOTOES: [Acao, string, string, boolean, string][] = [
-  ['gas', 'GÁS', 'Acelerar', true, 'W'], ['disco', '<em>FREIO<br>E RÉ</em><em>RÉ</em>', 'Freio a disco: segure pra frear e, parado, dar ré', true, 'Q'], ['grau', '', 'Dar grau', false, 'Espaço'], ['freioT', 'FREIO<br>DE TRÁS', 'Freio de trás', true, 'S'], ['freioD', 'FREIO DA<br>FRENTE', 'Freio da frente', true, 'Shift'], ['derrapa', 'DERRAPAR', 'Derrapar', false, 'X'], ['pe', 'PÉ NO<br>CHÃO', 'Pé no chão', false, 'F'],
+  ['gas', 'GÁS', 'Acelerar', true, 'W'], ['disco', '<em>FREIO<br>E RÉ</em><em>RÉ</em>', 'Freio a disco: segure pra frear e, parado, dar ré', true, 'Q'], ['grau', '', 'Dar grau', false, 'Espaço'], ['freioT', 'FREIO<br>DE TRÁS', 'Freio de trás', true, 'S'], ['freioD', 'FREIO DA<br>FRENTE', 'Freio da frente', true, 'Shift'], ['derrapa', 'DERRAPAR', 'Derrapar', false, 'X'], ['pe', 'PÉ NO<br>CHÃO', 'Pé no chão', false, 'Z'],
 ];
 
 /** desenho do disco de freio: pista de metal com furos, miolo escuro e a pinça vermelha */
