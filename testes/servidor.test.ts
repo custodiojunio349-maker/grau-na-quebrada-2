@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+import { abre, empacota } from '../src/rede';
+import { CABEM, Salas, limpaFicha, limpaNome } from '../servidor/salas.mjs';
+declare const Buffer: any; // só existe no Node, onde os testes rodam
+
+const pos = (x = 0, z = 0) => Buffer.from(empacota([0, x, 1, z, 1.5, .8, -.2, .3, 12, .1])), ficha = (n = 'Zé') => Buffer.from(JSON.stringify({ n, f: 1, g: 2, s: [0, 1], m: [3, 255, 0, 0, 0, -1], a: [0, 0] }));
+const gente = (s: any, modo = 'cidade') => { const r: any[] = [], j = s.entra(modo, (d: any) => r.push(typeof d === 'string' ? JSON.parse(d) : d)); return { j, r }; };
+describe('servidor do online', () => {
+  it('a posição em 15 bytes volta quase igual', () => { const p = [2, -250.5, 1.47, 199.3, -2.9, 1.1, -.6, .4, 61.2, -.35], q = abre(new DataView(empacota(p).buffer), 0); p.forEach((v, i) => expect(Math.abs(q[i] - v)).toBeLessThan(.02)); for (const x of [NaN, Infinity, 1e9]) expect(abre(new DataView(empacota(p.map(() => x)).buffer), 0).every(Number.isFinite)).toBe(true); });
+  it('rumo que deu várias voltas continua certo', () => { const q = abre(new DataView(empacota([0, 0, 0, 0, 1 + Math.PI * 6, 0, 0, 0, 0, 0]).buffer), 0); expect(q[4]).toBeCloseTo(1, 2); });
+  it('um entra, o outro vê; sai, some', () => { const s = new Salas(), a = gente(s), b = gente(s); s.recebe(a.j, ficha('Ana'), false); s.recebe(a.j, pos(), true); expect(b.r.find(m => m.q)?.q.n).toBe('Ana'); const c = gente(s); expect(c.r.some(m => m.q?.n === 'Ana')).toBe(true); s.sai(a.j); expect(b.r.at(-1)).toEqual({ sai: a.j.id }); expect(s.gente).toBe(2); });
+  it('perto recebe toda hora, longe de vez em quando, parado não gasta nada', () => { const s = new Salas(), a = gente(s), b = gente(s), c = gente(s); for (const [k, x] of [[a, 0], [b, 10], [c, 480]] as const) { s.recebe(k.j, ficha(), false); s.recebe(k.j, pos(x), true); } s.passo(); b.r.length = c.r.length = 0; for (let i = 0; i < 40; i++) { s.recebe(a.j, pos(i / 10), true); s.passo(); } expect(b.r.length).toBeGreaterThan(35); expect(c.r.length).toBeLessThan(4); expect(c.r.length).toBeGreaterThan(0); for (let i = 0; i < 20; i++) s.passo(); b.r.length = 0; for (let i = 0; i < 40; i++) s.passo(); expect(b.r.length).toBe(0); });
+  it('modos separados, e sala cheia abre outra', () => { const s = new Salas(), l = Array.from({ length: CABEM + 1 }, () => gente(s)); expect(l[0].j.nome).toBe('cidade1'); expect(l.at(-1)!.j.nome).toBe('cidade2'); expect(gente(s, 'pista').j.nome).toBe('pista1'); });
+  it('quem para de dar sinal some e depois volta', () => { const s = new Salas(), a = gente(s), b = gente(s); s.recebe(a.j, ficha(), false); s.recebe(a.j, pos(), true); s.passo(Date.now() + 16000); expect(b.r.at(-1)).toEqual({ sai: a.j.id }); s.recebe(a.j, pos(3), true); expect(b.r.some((m, i) => i > 2 && m.q)).toBe(true); });
+  it('recusa mensagem que não é do jogo', () => { const s = new Salas(), a = gente(s); for (const t of ['x', '5', 'null', '[]']) expect(s.recebe(a.j, Buffer.from(t), false)).toBe(false); expect(s.recebe(a.j, Buffer.alloc(14), true)).toBe(false); const f = limpaFicha({ n: '<b>', f: 'x', m: [1e99], extra: 'y'.repeat(900) }); expect(JSON.stringify(f).length).toBeLessThan(120); expect(f.extra).toBeUndefined(); });
+  it('apelido feio vira Visitante', () => { expect(limpaNome('P0rr4')).toBe('Visitante'); expect(limpaNome('f.d.p')).toBe('Visitante'); expect(limpaNome('João 10')).toBe('João 10'); expect(limpaNome('')).toBe('Visitante'); });
+});

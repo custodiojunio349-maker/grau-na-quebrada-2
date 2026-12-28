@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Grau na Quebrada 2</title>
+<meta name="claude:search" content="Jogo brasileiro de grau de moto em 3D com dois modos: cidade aberta (ladeiras, avenida, praça, posto, oficina, trânsito com semáforo, pedestres, dia e noite, chuva, mapa com GPS, andar a pé, trabalhos de entrega e frete, dinheiro, três missões com história, quatro favelas com becos, cada uma de uma facção: ferramentas, armas, desmanche e lavagem de dinheiro sujo; roubo de motos e de carros, que dá pra dirigir, assalto, caixinhas, cofres de loja, galpão e banco que abrem com C4, patrulha que persegue, dezesseis motos fictícias, garagem e oficina) e pista de grau pra treinar. O progresso fica salvo no aparelho. Funciona com toque no celular deitado e com teclado no PC. Dá pra jogar online com amigos convidados pelo dono. Tem rádio com músicas próprias e aula pra quem está começando.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="/src/estilo.css"></head><body>
+<canvas id="tela"></canvas>
+<div id="borda"></div>
+<div id="hud">
+  <div id="botoes"></div>
+  <button id="mini" aria-label="Abrir o mapa"><canvas></canvas></button><div id="coluna"><span id="gps"></span><div id="missao" class="some"></div><div id="trabalho" class="some"></div><div id="procurado" class="some" role="status"></div></div>
+  <div id="painel"><div id="vel"><b>0</b><small>km/h</small></div><div id="marcha">1</div><div id="giro"><i></i></div></div>
+  <div id="bolso"><b></b><span></span><em id="sujo"></em><i id="tanque" aria-label="Gasolina"><i></i></i></div><div id="ganho" role="status"></div>
+  <div id="arco"><svg viewBox="0 0 84 72" aria-hidden="true"><path id="zona"/><path id="ruim"/><path id="trilho"/><g id="agulha"><path d="M12 64H58" /></g></svg><b>0°</b></div>
+  <div id="manobra"><b></b><span></span><em></em></div>
+  <div id="topo">
+    <button id="celularBotao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a1.600 1.600 0 0 1 1.600 1.600v16.800A1.600 1.600 0 0 1 17 22H7a1.600 1.600 0 0 1-1.600-1.600V3.600A1.600 1.600 0 0 1 7 2zm.6 3v12h8.800V5zM12 18.300a1.100 1.100 0 1 0 0 2.200 1.100 1.100 0 0 0 0-2.200z"/></svg><span>Celular</span></button>
+    <button id="montar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 12 3zM9 9h6l1 6h-2l-.6 6h-2.8L10 15H8z"/></svg><span>Descer</span></button>
+    <button id="camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3zm9 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span>Câmera</span></button>
+    <button id="volta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L6 6l6 5V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"/></svg><span>Voltar</span></button>
+    <button id="cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2.4H6.4V10H4zM14 4h6v6h-2.4V6.4H14zM4 14h2.4v3.6H10V20H4zM17.600 14H20v6h-6v-2.400h3.600z"/></svg><span>Tela cheia</span></button>
+    <button id="abre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9v2.400H3zM17 6h4v2.400h-4zM13.300 4h2.400v6.400h-2.400zM3 15.600h4v2.400H3zM12 15.600h9v2.400h-9zM8.300 13.600h2.400V20H8.300z"/></svg><span>Ajustes</span></button>
+  </div>
+  <button id="onlineBotao" class="some"><i></i><span></span></button>
+  <span id="fps"></span>
+  <div id="roubando" class="some" role="status"></div><i id="mira" class="some"></i><button id="atira" class="ape some" aria-label="Atirar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M12 6.500a5.500 5.500 0 1 0 .01 0"/></svg><span>ATIRAR</span><small></small></button><button id="trocaArma" class="ape some"><span></span><kbd>B</kbd></button>
+  <button id="roubar" class="some"><span></span><kbd>V</kbd></button>
+  <button id="subir" class="some">SUBIR NA MOTO</button><button id="acao" class="some"><span></span><kbd>Enter</kbd></button>
+</div>
+<div id="faixa" role="status"></div><div id="aula" class="some" role="status"><i id="aulaN"></i><span id="aulaT"></span><button id="pulaAula">Pular aula</button></div>
+<div id="aviso" class="some" role="status"><b></b><span></span></div>
+<div id="ajustes" class="some" role="dialog" aria-label="Ajustes"><div><header><h2>Ajustes</h2><span><button id="garagemPista">Garagem</button><button id="modos">Trocar de modo</button><button id="fecha">Voltar ao jogo</button></span></header><div id="lista"></div>
+<button id="verAula">Ver a aula de novo</button>
+<p class="teclas"><b>W</b> gás <b>Q</b> freio a disco e ré <b>S</b> freio de trás <b>Shift</b> freio da frente <b>A D</b> virar <b>Espaço</b> grau <b>X</b> derrapar <b>F</b> pé no chão <b>E</b> descer e subir <b>V</b> roubar e entrar no carro <b>G</b> atirar <b>B</b> trocar de arma <b>-</b> e <b>+</b> campo de visão <b>C</b> câmera <b>M</b> mapa <b>T</b> celular <b>Enter</b> usar garagem, oficina e posto <b>R</b> voltar pra rua ou pra largada <b>N</b> trocar a rádio <b>O</b> online <b>Esc</b> ajustes. A pé, <b>Shift</b> corre.</p></div></div>
+<div id="gire"><b>Vire o celular</b><span>O jogo é na horizontal.</span></div>
+<div id="mapa" class="some" role="dialog" aria-label="Mapa da cidade"><canvas></canvas><div><header><h2>Vila Jacarandá</h2><button id="fechaMapa">Voltar ao jogo</button></header><p>Escolha um lugar ou toque no mapa. O GPS mostra o caminho. Verde: caixinhas e cofres ($).</p><div id="lugares"></div><button id="limpa">Apagar rota</button></div></div>
+<div id="inicio"><div><h1>Grau na Quebrada 2</h1>
+<div id="botoesI"><button id="garagemInicio"><b>Garagem</b><span id="resumo"></span></button><button id="onlineInicio"><b>Online</b><span id="onlineR">Desligado</span></button></div>
+<div id="modo"><button id="jogaCidade"><b>Cidade</b><span>Trabalhos, missões e a patrulha na sua cola. Bem-vindo à Vila Jacarandá.</span></button><button id="jogaPista"><b>Pista de grau</b><span>Pista fechada pra treinar o grau e testar as motos.</span></button></div>
+<div id="carrega"><span>Montando a cidade…</span><div id="barra"><i></i></div></div>
+<p>Vire nas <b>setinhas</b>. O <b>botão do piloto</b> dá grau com um toque; outro toque desce. <b>DERRAPAR</b> joga de lado e o <b>DISCO</b> freia e dá ré.</p>
+<p class="toque">Arraste o dedo pra baixo no gás e nos freios pra fazer menos força.</p>
+<p class="teclas"><b>W</b> gás <b>Q</b> freio a disco e ré <b>S</b> freio de trás <b>A D</b> virar <b>Espaço</b> grau <b>X</b> derrapar <b>Shift</b> freio da frente <b>F</b> pé no chão <b>E</b> descer <b>C</b> câmera <b>M</b> mapa <b>T</b> celular</p></div></div>
+<div id="celular" class="some" role="dialog" aria-label="Celular"><div id="visorC"></div><i id="flash"></i><header><button id="inicioC" data-c="inicio" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="tituloC"></h2><span id="climaC"></span><span id="dinheiroC"></span><button id="fechaCelular">Voltar ao jogo</button></header><div id="apps"></div></div>
+<div id="editor" class="some" role="dialog" aria-label="Mexer na tela"><div id="edBarra"><b id="edNome"></b><div id="edBotoes"><button id="edMenos" aria-label="Diminuir">−</button><button id="edMais" aria-label="Aumentar">+</button><button id="edSome">Esconder</button><button id="edOriginal">Original</button><button id="edPronto">Pronto</button></div><div id="edFora"></div></div></div>
+<div id="online" class="some" role="dialog" aria-label="Jogo online"><div><header><h2>Jogo online</h2><button id="fechaOnline">Voltar</button></header><form id="formOnline" class="campo"><label for="apelido">Apelido</label><input id="apelido" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Seu apelido"><button id="entraOnline">Entrar online</button></form><p id="onlineS" role="status"></p><button id="tentaOnline" class="some">Tentar de novo</button><div id="frases" class="some"></div><ul id="jogadores"></ul></div></div>
+<div id="conversa" class="some" role="dialog" aria-label="Conversa"><div><img alt=""><div><b id="quem"></b><p id="fala"></p></div><div id="respostas"></div></div></div>
+<div id="loja" class="some" role="dialog" aria-label="Loja"><aside><img alt=""><h2></h2><p id="falaL"></p></aside><section><header><b id="dinheiroL"></b><button id="saiLoja" data-l="sai">Voltar ao jogo</button></header><div id="itensL"></div></section></div>
+<div id="garagem" class="some" role="dialog" aria-label="Garagem e oficina"><div id="vitrine"></div><div id="fichaG"></div><div id="lado"><header><div id="abasG"></div><b id="dinheiroG"></b><button id="saiGaragem" data-g="sai" aria-label="Sair da garagem">Sair</button></header><div id="opcoesG"></div><div id="botoesG"></div></div></div>
+<script type="module" src="/src/main.ts"></script>
+</body></html>

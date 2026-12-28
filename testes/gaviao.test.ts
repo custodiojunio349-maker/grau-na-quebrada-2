@@ -1,0 +1,14 @@
+import { expect, test } from 'vitest';
+import { Moto, entradaVazia, type Entrada } from '../src/fisica/moto';
+import { FISICA as F, MOTOS } from '../src/config/fisica';
+const plano = { altura: () => 0, aderencia: () => 1 }, dt = F.passo, G = 57.3;
+const nova = () => { const m = new Moto(plano); m.modelo = MOTOS.gaviao; m.posiciona(0, 0, 0); return m; };
+function roda(m: Moto, seg: number, fn: (m: Moto, t: number, e: Entrada) => void, cada?: (m: Moto, t: number) => void) { for (let i = 0; i < seg / dt && !m.queda; i++) { const e = entradaVazia(); fn(m, i * dt, e); m.passo(e, dt); cada?.(m, i * dt); } return m; }
+const ate = (v: number) => { const m = nova(); for (let i = 0; i < 9999 && m.v < v; i++) m.passo({ ...entradaVazia(), gas: 1 }, dt); return m; };
+
+test('acelera forte sem empinar sozinha e chega em velocidade de esportiva', () => { let t100 = 0, t200 = 0, mx = 0, giro = 0; const m = roda(nova(), 45, (_m, _t, e) => { e.gas = 1; }, (m, t) => { mx = Math.max(mx, m.ang * G); giro = Math.max(giro, m.rpm); if (!t100 && m.v > 27.8) t100 = t; if (!t200 && m.v > 55.6) t200 = t; }); console.log('0-100', t100.toFixed(1), '0-200', t200.toFixed(1), 'final', (m.v * 3.6).toFixed(0), 'marcha', m.marcha, 'ang', mx.toFixed(0), 'giro', giro.toFixed(0), m.queda); expect(m.queda).toBeNull(); expect(t100).toBeLessThan(5); expect(m.v * 3.6).toBeGreaterThan(270); expect(mx).toBeLessThan(15); });
+for (const kmh of [20, 50, 90, 140]) test(`empina a ${kmh}`, () => { let t25 = 0; const m = roda(ate(kmh / 3.6), 6, (_m, _t, e) => { e.gas = 1; e.grau = 1; }, (m, t) => { if (!t25 && m.ang * G > 25) t25 = t; }); console.log('grau', kmh, 't25', t25.toFixed(2), m.queda); expect(t25).toBeGreaterThan(0.15); expect(t25).toBeLessThan(2); });
+test('dá pra segurar no ponto', () => { let liga = 1, freia = 0, prox = 0, a = 0, w = 0, no = 0; const m = roda(ate(9), 20, (m, t, e) => { if (t >= prox) { prox = t + 0.15; liga = a + w * 0.35 < m.equilibrio ? 1 : 0; freia = a + w * 0.3 > m.equilibrio + 0.2 ? 1 : 0; a = m.ang; w = m.giro; } e.gas = liga; e.grau = 1; e.freioT = freia; }, m => { if (m.ang * G > 25) no += dt; }); console.log('no ponto', no.toFixed(1), (m.v * 3.6).toFixed(0), m.queda); expect(no).toBeGreaterThan(8); });
+test('fácil não derruba', () => { const m = ate(9); m.nivel = F.grau.niveis.facil; roda(m, 12, (_m, _t, e) => { e.gas = 1; e.grau = 1; }); console.log('fácil', (m.v * 3.6).toFixed(0), (m.ang * G).toFixed(0), m.queda); expect(m.queda).toBeNull(); });
+test('freia de 200 km/h', () => { const m = ate(55); let d = 0; roda(m, 12, (m, _t, e) => { e.freioT = 0.4; e.freioD = 0.6; if (m.v < 0.5) e.freioD = 0; }, m => { d += m.v * dt; }); console.log('freou em', d.toFixed(0), 'm', m.queda, m.v.toFixed(1)); expect(m.queda).toBeNull(); expect(d).toBeLessThan(260); });
+test('borrachão', () => { const m = roda(nova(), 2, (_m, _t, e) => { e.gas = 1; e.freioD = 1; }); expect(m.rodaT).toBeGreaterThan(6); expect(Math.abs(m.v)).toBeLessThan(0.6); });

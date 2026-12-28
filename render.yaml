@@ -1,0 +1,9 @@
+# Diz ao Render (render.com) como ligar o jogo.
+services:
+  - type: web
+    name: grau-na-quebrada-2
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build:site
+    startCommand: npm start
+    healthCheckPath: /saude
