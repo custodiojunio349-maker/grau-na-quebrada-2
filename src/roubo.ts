@@ -29,7 +29,7 @@ export const tranca = (n: NomeMoto): 1 | 2 | 3 => (MODELOS[n].preco < 10000 ? 1 
 /** a primeira ferramenta que falta pra abrir esta moto (o bloqueador não é obrigatório) */
 export const falta = (n: NomeMoto, m: Mochila): Ferramenta | null => (!m.micha ? 'micha' : tranca(n) > 1 && !m.alicate ? 'alicate' : null);
 export const demora = (n: NomeMoto) => [0, 3, 4.5, 6][tranca(n)];
-const redondo = (v: number) => Math.round(v / 50) * 50, valor = (n: NomeMoto) => Math.max(1500, MODELOS[n].preco);
+const redondo = (v: number) => Math.round(v / 50) * 50; /** quanto a moto vale (as mais simples valem pelo menos 1.500) */ export const valor = (n: NomeMoto) => Math.max(1500, MODELOS[n].preco);
 /** quanto o Tico paga na moto roubada, e quanto cobra pra pôr no seu nome */
 export const pagaNoTico = (n: NomeMoto) => redondo(valor(n) * .3), documento = (n: NomeMoto) => redondo(valor(n) * .4);
 
@@ -45,6 +45,9 @@ export function sorteiaPremio(t: TipoAlvo, rnd: () => number) { const a = ALVOS[
 export const IDS = [...CAIXINHAS.map((_, i) => 'caixa' + i), ...COFRES.map((_, i) => 'cofre' + i), 'banco'];
 export const tipoDe = (id: string) => id.replace(/\d+$/, '') as TipoAlvo;
 const FRENTES = [...CAIXINHAS, ...COFRES, BANCO];
+
+/** o Davi paga 20% do que a moto vale, em dinheiro limpo */
+export const pagaODavi = (n: NomeMoto) => Math.round(valor(n) * .2);
 
 /** desmanche do Parafuso: paga mais que o Tico, mas em dinheiro sujo */
 export const pagaDesmanche = (n: NomeMoto) => redondo(valor(n) * .45);

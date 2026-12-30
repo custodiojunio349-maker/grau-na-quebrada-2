@@ -47,6 +47,9 @@ Outros comandos: `npm test` confere a física, o trânsito, o GPS, as motos, o d
 - `src/camera.ts`: os 4 modos de câmera. No PC, a tecla F prende o mouse na câmera (F ou Esc solta).
 - `src/controles.ts`: teclado e botões de toque, com o botão do disco (freio e ré, tecla Q). O botão do piloto empinando dá grau com um toque; em Ajustes, "Grau" troca entre automático (não cai), controlado (o padrão: a frente passa do ponto e o jogador segura no freio) e manual. Os números do controlado estão em `grau.controle`, em `src/config/fisica.ts`: `noPonto` menor deixa mais fácil. As setinhas viram a moto (A e D no teclado) e o botão DERRAPAR (tecla X) joga a traseira de lado; os números da derrapagem estão em `derrapa`, no `fisica.ts`. A força do freio e a velocidade da ré ficam em `disco`, no `fisica.ts`.
 - `src/mapa.ts`: mapinha, mapa grande e GPS.
+- `src/davi.ts`: o Davi, que encomenda motos roubadas e paga 20% do valor (a conta está em `pagaODavi`, em `src/roubo.ts`). Ele fica na rua ao lado da praça, letra D no mapa.
+- `src/falas.ts` e `src/som/voz.ts`: o que os personagens falam fora das missões e as vozes. As gravações ficam em `public/assets/vozes`, um arquivo por personagem. Se mudar uma fala, rode `ferramentas/vozes.py` (o passo a passo está no começo do arquivo). As vozes são sintéticas, feitas com o Kokoro (licença Apache 2.0), e não imitam ninguém.
+- `src/modelos/passada.ts`: tamanho do passo andando e correndo. O desenho da corrida está em `poseWalk`, em `src/modelos/pessoa.ts`.
 - `src/mundo/pista.ts`: modo Pista de grau.
 - `src/mundo/ceu.ts`: hora do dia, luz e chuva.
 - `src/mundo/cidade/`: modo Cidade. `tracado.ts` tem as ruas, os lugares, as favelas, as caixinhas, as lojas com cofre e o banco, `transito.ts` os carros, semáforos e pedestres, `fachadas.ts` as paredes e placas, `cidade.ts` monta tudo.

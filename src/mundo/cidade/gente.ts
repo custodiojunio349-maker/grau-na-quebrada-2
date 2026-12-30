@@ -1,3 +1,4 @@
+import { naTela } from '../longe';
 import * as THREE from 'three';
 import { Batch, V, luz } from '../../modelos/geometria';
 import { TORCIDA, makePerson, pose } from '../../modelos/pessoa';
@@ -22,7 +23,7 @@ export class DesenhoDaGente {
     const c = new THREE.PlaneGeometry(1.1, 1.1); c.rotateX(-Math.PI / 2); this.sombra = new THREE.InstancedMesh(c, new THREE.MeshBasicMaterial({ map: luz, color: 0, transparent: true, opacity: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), MAX * TORCIDA.length); this.sombra.frustumCulled = false; alvo.add(this.sombra);
   }
   quadro(gente: Pessoa[], ox: number, oz: number) {
-    const n = this.m.map(() => 0); let k = 0; for (const p of gente) { const x = p.x + p.ox, z = p.z + p.oz; if (Math.hypot(x - ox, z - oz) > 130) continue; const r = p.roupa % this.m.length, i = n[r]; if (i >= MAX) continue; n[r]++; const y = this.altura(x, z); M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, p.rumo), U); this.m[r].setMatrixAt(i, M); this.a[r].setXY(i, p.fase, p.anda); this.sombra.setMatrixAt(k++, M.makeTranslation(x, y + .03, z)); }
+    const n = this.m.map(() => 0); let k = 0; for (const p of gente) { const x = p.x + p.ox, z = p.z + p.oz; if (Math.hypot(x - ox, z - oz) > 130 || !naTela(x, z)) continue; const r = p.roupa % this.m.length, i = n[r]; if (i >= MAX) continue; n[r]++; const y = this.altura(x, z); M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, p.rumo), U); this.m[r].setMatrixAt(i, M); this.a[r].setXY(i, p.fase, p.anda); this.sombra.setMatrixAt(k++, M.makeTranslation(x, y + .03, z)); }
     this.m.forEach((im, i) => { im.count = n[i]; im.instanceMatrix.needsUpdate = true; this.a[i].needsUpdate = true; }); this.sombra.count = k; this.sombra.instanceMatrix.needsUpdate = true;
   }
 }

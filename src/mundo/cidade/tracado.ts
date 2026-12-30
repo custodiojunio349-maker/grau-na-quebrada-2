@@ -50,7 +50,7 @@ export const LUGARES: Lugar[] = [
   { nome: 'Praça do Jacarandá', x: 40, z: -6.3, cor: '#7ed67a', letra: 'P' }, { nome: 'Posto Jacarandá', x: -120, z: -6.3, cor: '#ffd23f', letra: 'T' }, { nome: 'Oficina do Gil', x: 121, z: -6.3, cor: '#ff8a4a', letra: 'O' },
   { nome: 'Rua do Grau', x: -60, z: -240, cor: '#ff5a4d', letra: 'R' }, { nome: 'Campinho', x: -200, z: -158, cor: '#d9a066', letra: 'C' }, { nome: 'Mirante', x: 40, z: 238, cor: '#8fc7ff', letra: 'M' }, { nome: 'Padaria Pão da Vila', x: -50, z: 7, cor: '#f2b6d0', letra: 'B' },
   { nome: 'Papelaria Arco-Íris', x: -14, z: -7, cor: '#5fc7ff', letra: 'A' }, { nome: 'Móveis Luzia', x: -149, z: 7, cor: '#e3b93a', letra: 'L' },
-  { nome: 'Favela da Pipa', x: -120, z: 120.2, cor: '#ff9d3c', letra: 'F' }, { nome: 'Favela da Lua', x: 120, z: 200.2, cor: '#b9a6ff', letra: 'U' }, { nome: 'Galpão do Leilão', x: 200, z: -83.6, cor: '#9fb0bd', letra: 'X' }, { nome: 'Banco da Vila', x: 200, z: -7, cor: '#7dffb0', letra: '$' }, { nome: 'Favela da Ferrugem', x: 200, z: 120.2, cor: '#ff6b4a', letra: 'D' }, { nome: 'Favela da Espuma', x: -200, z: 200.2, cor: '#7fd8ff', letra: 'E' },
+  { nome: 'Favela da Pipa', x: -120, z: 120.2, cor: '#ff9d3c', letra: 'F' }, { nome: 'Favela da Lua', x: 120, z: 200.2, cor: '#b9a6ff', letra: 'U' }, { nome: 'Galpão do Leilão', x: 200, z: -83.6, cor: '#9fb0bd', letra: 'X' }, { nome: 'Banco da Vila', x: 200, z: -7, cor: '#7dffb0', letra: '$' }, { nome: 'Ponto do Davi', x: 77.6, z: -40, cor: '#b6ff5c', letra: 'D' }, { nome: 'Favela da Ferrugem', x: 200, z: 120.2, cor: '#ff6b4a', letra: 'D' }, { nome: 'Favela da Espuma', x: -200, z: 200.2, cor: '#7fd8ff', letra: 'E' },
 ];
 
 /** ponto do eixo de rua mais perto */
