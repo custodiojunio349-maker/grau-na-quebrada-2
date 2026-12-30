@@ -1,4 +1,3 @@
-import { naTela } from '../longe';
 import * as THREE from 'three';
 import { ASPECTO, Batch, V, bxg, cyl, loft, luz, mtx, pintura } from '../../modelos/geometria';
 import { TIPOS, type Carro } from './transito';
@@ -34,7 +33,7 @@ export class DesenhoDosCarros {
   quadro(carros: Carro[], noite: number, ox: number, oz: number) {
     const n = this.m.map(() => 0); let k = 0, f = 0; this.facho.visible = noite > .2; (this.facho.material as THREE.MeshBasicMaterial).opacity = noite * .42;
     for (const c of carros) {
-      if (c.viatura || Math.hypot(c.x - ox, c.z - oz) > 260 || !naTela(c.x, c.z)) continue; const T = TIPOS[c.tipo], s = Math.sin(c.rumo), q = Math.cos(c.rumo), a = this.altura(c.x + s * 1.2, c.z + q * 1.2), b = this.altura(c.x - s * 1.2, c.z - q * 1.2), im = this.m[c.tipo], i = n[c.tipo]++; N.set(-s * (a - b), 2.4, -q * (a - b)).normalize(); Q.setFromUnitVectors(Y, N).multiply(Q2.setFromAxisAngle(Y, c.rumo)); P.set(c.x, (a + b) / 2 + (c.sobe ?? 0), c.z); M.compose(P, Q, U); im.setMatrixAt(i, M); im.setColorAt(i, K.setHex(CORES[c.cor % CORES.length]));
+      if (c.viatura || Math.hypot(c.x - ox, c.z - oz) > 260) continue; const T = TIPOS[c.tipo], s = Math.sin(c.rumo), q = Math.cos(c.rumo), a = this.altura(c.x + s * 1.2, c.z + q * 1.2), b = this.altura(c.x - s * 1.2, c.z - q * 1.2), im = this.m[c.tipo], i = n[c.tipo]++; N.set(-s * (a - b), 2.4, -q * (a - b)).normalize(); Q.setFromUnitVectors(Y, N).multiply(Q2.setFromAxisAngle(Y, c.rumo)); P.set(c.x, (a + b) / 2 + (c.sobe ?? 0), c.z); M.compose(P, Q, U); im.setMatrixAt(i, M); im.setColorAt(i, K.setHex(CORES[c.cor % CORES.length]));
       const y = c.tipo === 4 ? .72 : .68 + (c.tipo === 2 ? .08 : 0); this.frente.setMatrixAt(k, Mf.copy(M).multiply(mtx(0, y, T.c - .02, 0, 0, 0, T.l / .9))); this.frente.setColorAt(k, K.setScalar(.75 + noite * 2.2)); this.tras.setMatrixAt(k, Mf.copy(M).multiply(mtx(0, y + .06, -T.c + .02, 0, 0, 0, T.l / .9))); this.tras.setColorAt(k, K.setRGB(c.freia ? 1.9 : .35 + noite * .5, c.freia ? .12 : .02, .02));
       this.sombra.setMatrixAt(k, Mf.copy(M).multiply(new THREE.Matrix4().makeScale(T.l * 3.6, 1, T.c * 2.9).setPosition(0, .03, 0))); if (noite > .2) this.facho.setMatrixAt(f++, Mf.copy(M).multiply(new THREE.Matrix4().makeScale(5.5, 1, 13).setPosition(0, .05, T.c + 5))); k++;
     }

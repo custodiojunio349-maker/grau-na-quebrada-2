@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { FACCOES } from './faccoes';
 import { ORIGINAL, ORDEM } from './config/loja';
 import { descarta, fazMoto } from './modelos/garagem3d';
-import { NANDO, makePerson, passada, poseRide, poseWalk, type Pessoa } from './modelos/pessoa';
+import { NANDO, makePerson, poseRide, poseWalk, type Pessoa } from './modelos/pessoa';
 import type { Moto3D } from './modelos/moto3d';
 import type { Longe } from './mundo/longe';
 import type { Carro } from './mundo/cidade/transito';
@@ -41,7 +41,7 @@ export class Visitas {
       const J = b.j.root, m = b.m; if (m) m.root.visible = naMoto; J.visible = c.modo !== 'carro' && (!naMoto || !!m); let topo = 1.95;
       if (naMoto && m) { if (J.parent !== m.body) { m.body.add(J); J.position.set(0, 0, 0); J.rotation.set(0, 0, 0); m.dobra(1); } m.root.position.set(c.x, c.y, c.z); m.root.rotation.set(0, c.rumo, c.inclina); m.body.position.set(0, c.alto, 0); m.body.rotation.x = -c.ang; m.fr.rotation.y = c.guidao; m.rw.rotation.x += c.v / m.r * dt; m.fw.rotation.x += c.v / .36 * dt; poseRide(b.j, m, { ang: c.ang, corpo: c.ang > .2 ? 1 : 0, guidao: c.guidao, pe: 0, ladoPe: 1, treme: 0, curva: Math.max(-1, Math.min(1, c.inclina / .7)), vento: 0, ar: 0 }); topo = 2.1 + Math.max(0, Math.sin(c.ang)) * .5; }
       else if (c.modo === 'carro') { Object.assign(b.carro, { tipo: v.carro[0], cor: v.carro[1], x: c.x, z: c.z, rumo: c.rumo, v: c.v }); this.carros.push(b.carro); topo = 2.5; }
-      else { if (J.parent !== this.cena) this.cena.add(J); J.rotation.order = 'YXZ'; J.position.set(c.x, c.y + (c.modo === 'caido' ? .22 : 0), c.z); J.rotation.set(c.modo === 'caido' ? -1.45 : 0, c.rumo, 0); b.passo += c.v * dt * passada(c.v); poseWalk(b.j, b.passo, c.modo === 'caido' ? 0 : c.v, false); if (c.modo === 'caido') topo = 1.1; }
+      else { if (J.parent !== this.cena) this.cena.add(J); J.rotation.order = 'YXZ'; J.position.set(c.x, c.y + (c.modo === 'caido' ? .22 : 0), c.z); J.rotation.set(c.modo === 'caido' ? -1.45 : 0, c.rumo, 0); b.passo += c.v * dt * (c.v > 3 ? 1.9 : 3.1); poseWalk(b.j, b.passo, c.modo === 'caido' ? 0 : c.v, false); if (c.modo === 'caido') topo = 1.1; }
       const txt = v.nome + (v.faccao < 0 ? '' : '  ' + FACCOES[v.faccao].nome.split(' ').pop()); if (txt !== b.escrito) { b.escrito = txt; pinta(b.placa, v.nome, '#1c1210cc', this.cor(v)); } if (v.fala[1] !== b.fala) { b.fala = v.fala[1]; b.tFala = 4.5; pinta(b.balao, FRASES[v.fala[0]], '#fff4e6', '#2b1712'); }
       const d = Math.hypot(c.x - x, c.z - z), e = Math.max(1, d / 11); b.placa.visible = d < 90 && (J.visible || c.modo === 'carro'); b.placa.scale.set(1.9 * e, .4 * e, 1); b.placa.position.set(c.x, c.y + topo + .2 * e, c.z); b.tFala -= dt; b.balao.visible = b.tFala > 0 && d < 90; b.balao.scale.set(2.3 * e, .48 * e, 1); b.balao.position.set(c.x, c.y + topo + .72 * e, c.z);
     }

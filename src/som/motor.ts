@@ -71,18 +71,11 @@ export class Som {
   /** volume (some em `alcance` metros) e lado do fone, de -1 (esquerda) a 1 */
   daqui(q: Lugar, alcance: number): [number, number] { const o = this.ouve, dx = q.x - o.x, dz = q.z - o.z, d = Math.hypot(dx, dz); return [Math.max(0, 1 - d / alcance) ** 1.6, d < .5 ? 0 : (-dx * o.c + dz * o.s) / d * Math.min(.85, d / 6)]; }
   private sai(lado = 0): AudioNode { const c = this.c!; if (!lado || !c.createStereoPanner) return this.saida; const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, lado)); p.connect(this.saida); return p; }
-  async decodifica(b: ArrayBuffer) { try { return this.c ? await this.c.decodeAudioData(b) : null; } catch { return null; } }
-  private falando?: AudioBufferSourceNode; private falaG?: GainNode; private parado = false;
-  /** toca a voz de um personagem (null = cala) e abaixa a rádio enquanto isso */
-  fala(b: AudioBuffer | null, fim?: () => void) {
-    const c = this.c; if (this.falando && c) { this.falando.onended = null; this.falaG!.gain.setTargetAtTime(0, c.currentTime, .012); this.falando.stop(c.currentTime + .07); this.falando = undefined; } if (!c || !b) { this.radio?.abaixa(this.parado ? .55 : 1); return; }
-    const o = (this.falando = c.createBufferSource()), g = (this.falaG = c.createGain()); o.buffer = b; g.gain.value = 1.5; o.connect(g); g.connect(this.saida); this.radio?.abaixa(.22); o.onended = () => { if (this.falando === o) { this.falando = undefined; this.radio?.abaixa(this.parado ? .55 : 1); fim?.(); } }; o.start();
-  }
   volume(v: number) { this.vol = v; if (this.c) this.saida.gain.setTargetAtTime(v, this.c.currentTime, 0.03); }
   /** desliga motor e ruídos sem parar o som do jogo (na garagem) */
   cala() { if (!this.c) return; for (const g of [this.motorG, ...Object.values(this.g), ...(this.sir ? [this.sir.g] : [])]) this.vai(g.gain, 0, 0.05); }
   /** jogo parado (ajustes, mapa, celular): cala a rua, e a rádio continua mais baixa */
-  pausa(v: boolean) { this.parado = v; if (v) this.cala(); if (!this.falando) this.radio?.abaixa(v ? .55 : 1); }
+  pausa(v: boolean) { if (v) this.cala(); this.radio?.abaixa(v ? .55 : 1); }
   /** aba escondida: para tudo, pra não gastar bateria */
   dorme(v: boolean) { if (this.c) void (v ? this.c.suspend() : this.c.resume()); }
   /** o iPhone para o som depois de uma ligação: o próximo toque na tela religa */

@@ -1,7 +1,7 @@
 /** Escolhas do jogador, guardadas no aparelho. */
-export interface Ajustes { qualidade: 'leve' | 'medio' | 'alto'; ajuda: 'auto' | 'controle' | 'manual'; direcao: 'calma' | 'normal' | 'rapida'; som: 'mudo' | 'baixo' | 'alto'; radio: 'nao' | 'laje' | 'estrada' | 'varanda'; musica: 'baixa' | 'media' | 'alta'; vibra: 'nao' | 'sim'; vozes: 'nao' | 'sim'; hora: 'passa' | 'manha' | 'tarde' | 'noite'; chuva: 'muda' | 'nao' | 'sim'; camera: number; /** abertura da câmera, em graus */ fov: number }
+export interface Ajustes { qualidade: 'leve' | 'medio' | 'alto'; ajuda: 'auto' | 'controle' | 'manual'; direcao: 'calma' | 'normal' | 'rapida'; som: 'mudo' | 'baixo' | 'alto'; radio: 'nao' | 'laje' | 'estrada' | 'varanda'; musica: 'baixa' | 'media' | 'alta'; vibra: 'nao' | 'sim'; hora: 'passa' | 'manha' | 'tarde' | 'noite'; chuva: 'muda' | 'nao' | 'sim'; camera: number; /** abertura da câmera, em graus */ fov: number }
 const CHAVE = 'grau-na-quebrada-ajustes';
-const PADRAO: Ajustes = { qualidade: 'medio', ajuda: 'controle', direcao: 'normal', som: 'alto', radio: 'laje', musica: 'media', vibra: 'sim', vozes: 'sim', hora: 'passa', chuva: 'muda', camera: 0, fov: 60 };
+const PADRAO: Ajustes = { qualidade: 'medio', ajuda: 'controle', direcao: 'normal', som: 'alto', radio: 'laje', musica: 'media', vibra: 'sim', hora: 'passa', chuva: 'muda', camera: 0, fov: 60 };
 export const FOV = { min: 40, max: 110, passo: 5, normal: 60 };
 export const QUALIDADE = { leve: { nitidez: 1, sombra: 0, mato: false, carros: 14, gente: 18 }, medio: { nitidez: 1.5, sombra: 1024, mato: true, carros: 24, gente: 36 }, alto: { nitidez: 2, sombra: 2048, mato: true, carros: 32, gente: 50 } };
 export const SENSIBILIDADE = { calma: 0.72, normal: 1, rapida: 1.35 };
@@ -16,7 +16,6 @@ export const OPCOES: { chave: Chave; nome: string; dica: string; itens: [string,
   { chave: 'hora', nome: 'Hora do dia', dica: 'Só na cidade. Um dia inteiro passa em 14 minutos.', itens: [['passa', 'Passa'], ['manha', 'Manhã'], ['tarde', 'Tarde'], ['noite', 'Noite']] },
   { chave: 'chuva', nome: 'Chuva', dica: 'Só na cidade. Com chuva o pneu escorrega mais.', itens: [['muda', 'Às vezes'], ['nao', 'Nunca'], ['sim', 'Sempre']] },
   { chave: 'som', nome: 'Som do jogo', dica: 'Motor, trânsito, chuva e o resto. A rádio é separada.', itens: [['mudo', 'Mudo'], ['baixo', 'Baixo'], ['alto', 'Alto']] },
-  { chave: 'vozes', nome: 'Vozes', dica: 'Os personagens falam nas conversas.', itens: [['nao', 'Não'], ['sim', 'Sim']] },
   { chave: 'radio', nome: 'Rádio', dica: 'Músicas do próprio jogo: batidão na Laje, sintetizador na Estrada, violão na Varanda.', itens: [['nao', 'Desligada'], ['laje', 'Laje'], ['estrada', 'Estrada'], ['varanda', 'Varanda']] },
   { chave: 'musica', nome: 'Volume da rádio', dica: '', itens: [['baixa', 'Baixo'], ['media', 'Médio'], ['alta', 'Alto']] },
   { chave: 'vibra', nome: 'Vibrar na queda', dica: '', itens: [['nao', 'Não'], ['sim', 'Sim']] },

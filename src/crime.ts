@@ -4,7 +4,7 @@ import { ORIGINAL, PECAS, type Pecas } from './config/loja';
 import { Batch, V, limita, mtx, pintura } from './modelos/geometria';
 import { descarta, fazMoto } from './modelos/garagem3d';
 import type { Moto3D } from './modelos/moto3d';
-import { TORCIDA, makePerson, passada, pose, poseRide, poseWalk, type Pessoa } from './modelos/pessoa';
+import { TORCIDA, makePerson, pose, poseRide, poseWalk, type Pessoa } from './modelos/pessoa';
 import type { Modo } from './mundo/mundo';
 import { altura } from './mundo/cidade/tracado';
 import type { Progresso } from './progresso';
@@ -105,7 +105,7 @@ export class Crime {
       else { v.t += dt;
         if (v.estado === 'foge') { v.v = Math.min(17, v.v + 7 * dt); v.x += Math.sin(v.rumo) * v.v * dt; v.z += Math.cos(v.rumo) * v.v * dt; const s = v.s; if (s) { s.x = v.x; s.z = v.z; s.m.root.position.set(v.x, altura(v.x, v.z), v.z); s.m.rw.rotation.x += v.v / .34 * dt; s.m.fw.rotation.x += v.v / .34 * dt; } if (v.t > 1 && v.t < 1 + dt * 1.5 && v.p && s) poseRide(v.p, s.m, { ang: 0, corpo: 0, guidao: 0, pe: 0, ladoPe: 1, treme: 0, curva: 0, vento: .4, ar: 0 }); if (v.t > 7 || Math.max(Math.abs(v.x), Math.abs(v.z)) > 246 || v.t > .8 && !this.cb.livre(v.x + Math.sin(v.rumo) * 1.4, v.z + Math.cos(v.rumo) * 1.4)) this.fora(v); }
         else if (v.p) { if (v.estado === 'rende') { v.p.root.rotation.set(0, v.pr, 0); v.p.root.position.set(v.px, altura(v.px, v.pz), v.pz); const j = Math.sin(v.t * 26) * .012; pose(v.p, { hip: V(j, .9, 0), lean: -.04, hL: V(.34, 1.86, .1), hR: V(-.34, 1.86, .1), fL: V(.13, 0, 0), fR: V(-.13, 0, 0), elbow: { x: 1, y: .1, z: 0 } }); if (v.t > 1.7) { v.estado = 'corre'; v.t = 0; v.pr = Math.abs(Math.sin(v.rumo)) > .5 ? (Math.sin(v.rumo) * (v.px - eu.x) > 0 ? v.rumo : v.rumo + Math.PI) : (Math.cos(v.rumo) * (v.pz - eu.z) > 0 ? v.rumo : v.rumo + Math.PI); } }
-          else { const x = v.px + Math.sin(v.pr) * 4.8 * dt, z = v.pz + Math.cos(v.pr) * 4.8 * dt; if (this.cb.livre(x, z)) { v.px = x; v.pz = z; } else v.pr += 1.57; v.p.root.position.set(v.px, altura(v.px, v.pz), v.pz); v.p.root.rotation.y = v.pr; poseWalk(v.p, v.t * 4.8 * passada(4.8), 4.8, false); if (v.t > 9) this.fora(v); } } }
+          else { const x = v.px + Math.sin(v.pr) * 4.8 * dt, z = v.pz + Math.cos(v.pr) * 4.8 * dt; if (this.cb.livre(x, z)) { v.px = x; v.pz = z; } else v.pr += 1.57; v.p.root.position.set(v.px, altura(v.px, v.pz), v.pz); v.p.root.rotation.y = v.pr; poseWalk(v.p, v.t * 9, 4.8, false); if (v.t > 9) this.fora(v); } } }
     }
     const f = this.faz; if (f) { if (!eu.ape || dist(f.v, eu) > (f.carro ? 4.6 : 3.2) || f.moto && f.moto.estado !== 'quieta') { this.para(); this.cb.aviso('', 'Você se afastou', 1.4); } else { f.t += dt; if (f.carro) f.carro.susto = 1; if (this.cb.vista() && !f.assalto && f.t > .4) this.chama(0, 1, 'A patrulha viu tudo'); if (f.t >= f.total) this.termina(eu); } }
     const b = this.bomba; if (b) { b.t -= dt; if ((b.bip -= dt) <= 0) { b.bip = b.t > 2 ? .6 : b.forte ? .13 : .22; this.cb.bipe(b); } b.m.getObjectByName('luz')!.visible = b.bip > .1; if (b.t <= 0) this.explode(); }
