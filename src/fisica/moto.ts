@@ -39,6 +39,8 @@ export class Moto {
   get deriva() { return Math.atan2(this.lateral, Math.max(0.01, Math.abs(this.v))); }
   /** grau automático: com o botão apertado o piloto cuida do gás e do equilíbrio */
   auto = false;
+  /** grau controlado: o botão levanta a frente, mas é o jogador que segura no ponto, com o freio e o gás */
+  controle = false; private rodou = 0;
   impacto = 0; // força da última pancada, para som e câmera
   queda: string | null = null;
   nivel: { ajuda: number; salva: number } = F.grau.niveis.medio;
@@ -89,7 +91,7 @@ export class Moto {
 
   passo(e: Entrada, dt: number) {
     if (this.queda) return;
-    const disco = e.disco; if (disco) { /* o freio manda: corta gás e grau, e usa as duas rodas enquanto a moto vai pra frente */
+    const alto = this.controle && e.grau > 0 && this.ang > 0.2 && this.pesoD <= 0 && !this.noAr && !this.re, breca = alto ? Math.max(e.freioT, e.disco) : 0, disco = alto ? 0 : e.disco; if (disco) { /* o freio manda: corta gás e grau, e usa as duas rodas enquanto a moto vai pra frente */
       const chao = this.pesoT > 0 && this.pesoD > 0; this.tParada = this.v < 0.4 && chao ? this.tParada + dt : 0; if (this.tParada > F.disco.espera) this.re = true;
       e = { ...e, gas: 0, grau: 0, freioT: this.re ? 0 : Math.max(e.freioT, disco), freioD: this.re ? 0 : Math.max(e.freioD, disco * F.disco.dianteiro) };
     } else { this.tParada = 0; if (this.re && (e.gas > 0 || this.v >= -0.05)) { this.re = false; if (!e.gas) this.v = this.rodaT = 0; } }
@@ -98,10 +100,12 @@ export class Moto {
       if (!this.desliza && this.v > F.derrapa.minimo && this.ang < 0.15 && this.pesoT > 0 && this.pesoD > 0) { this.desliza = this.ladoD = Math.sign(e.dir) || (Math.abs(this.inclina) > 0.06 ? Math.sign(this.inclina) : -this.ladoD); this.queimaD = false; }
       e = { ...e, grau: 0, freioT: 0, freioD: 0 }; if (!this.desliza && this.v < F.derrapa.minimo) e = { ...e, gas: this.queimaD ? 1 : e.gas, freioD: 1 };
     } this.apertouD = derrapa;
-    const sozinho = this.auto && e.grau > 0 && !disco; if (sozinho) { /* sobe com gás cheio e, lá em cima, só o bastante pra segurar */
+    const doseia = this.controle && e.grau > 0 && !disco, punho = e.gas, sozinho = (this.auto || doseia) && e.grau > 0 && !disco; if (doseia) { /* o piloto só levanta e mantém a moto andando */
+      if (breca) e = { ...e, gas: 0, grau: 1, freioT: breca, freioD: 0 }; else if (e.freioT || e.freioD) e = { ...e, grau: 0 }; else e = { ...e, grau: this.noAr ? 0 : 1, gas: this.ang < 0.35 ? 1 : Math.max(F.grau.gasSozinho, punho) };
+    } else if (sozinho) { /* sobe com gás cheio e, lá em cima, só o bastante pra segurar */
       if (e.freioT || e.freioD) e = { ...e, grau: 0 }; else e = { ...e, grau: this.noAr ? 0 : 1, gas: this.ang < 0.35 ? 1 : F.grau.gasSozinho };
     }
-    const nivel = sozinho ? F.grau.niveis.auto : this.nivel;
+    const nivel = doseia ? F.grau.niveis.controle : sozinho ? F.grau.niveis.auto : this.nivel;
     const g = F.gravidade, m = G.massa + this.modelo.peso + this.carga, inercia = (G.inercia * m) / G.massa, S = F.suspensao, aderChao = this.chao.aderencia(this.x, this.z) * this.grude;
     const alvoCorpo = disco ? 0.35 : e.grau ? 1 : e.freioD && this.v > 3 || this.gas > 0.5 ? F.rl.pilotoParaFrente / F.grau.pilotoParaTras : 0;
     this.corpo = aproxima(this.corpo, alvoCorpo, F.grau.velocidadePiloto * dt);
@@ -165,7 +169,11 @@ export class Moto {
     if (e.grau && T.N > 0 && this.v > F.grau.velocidadeMinima) {
       const ate = F.grau.puxadaAte * RAD; if (this.ang < ate && !e.freioT) torque += limita((F.grau.subida - this.giro) * 1500, -F.grau.puxada * 1.6, F.grau.puxada * (sozinho ? F.grau.puxadaSozinho : 1)) * this.gas * limita(1.25 - this.ang / ate, 0, 1);
       const nv = nivel.ajuda;
-      if (this.ang > 0.35 && nv > 0) {
+      if (doseia && this.ang > 0.35) { /* em vez de parar no ponto, a frente segue subindo: devagar perto dele, cada vez mais depois */
+        const C = F.grau.controle, d = (this.ang - this.equilibrio) / RAD; this.rodou += Math.abs(this.v) * dt; const chaoMexe = 1 + C.balanco * Math.sin(this.rodou * 0.31) * Math.sin(this.rodou * 0.127 + 1);
+        const alvo = breca ? -(C.freio + (C.freioForte - C.freio) * breca) : (C.noPonto + (C.sobe - C.noPonto) * limita((-d - 5) / 18, 0, 1) + Math.max(0, d) * C.passa) * chaoMexe + C.comGas * punho;
+        if (breca || d < C.semVolta) torque += limita((alvo - this.giro) * 3200, -F.grau.ajuda * nv, F.grau.ajuda * nv) * (breca ? limita(1 - (d - C.semVolta - 3) / 9, 0, 1) : limita((this.v - 1.5) / 1.5, 0, 1)); // passou do limite sem freio: o peso leva
+      } else if (this.ang > 0.35 && nv > 0) {
         const erro = this.equilibrio - this.ang, a = limita(F.grau.ajudaRigidez * (sozinho ? 3.5 : 1) * erro - F.grau.ajudaAmortece * (sozinho ? 1.8 : 1) * this.giro, -F.grau.ajuda * nv, F.grau.ajuda * nv);
         torque += a > 0 ? a * Math.max(F.grau.ajudaSemGas, limita(this.gas * 1.6, 0, 1)) : a; // sem gás o piloto não segura a frente em cima
       }

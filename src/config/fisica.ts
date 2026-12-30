@@ -74,7 +74,9 @@ export const FISICA = {
     descidaMacia: 260, // segura um pouco a queda da frente (menos quando freia atrás)
     velocidadeMinima: 1.5,
     /* escolha do jogador nos ajustes. ajuda multiplica a de cima; salva = o piloto freia sozinho quando passa do ponto */
-    niveis: { facil: { ajuda: 2.2, salva: 1 }, medio: { ajuda: 1, salva: 0 }, manual: { ajuda: 0, salva: 0 }, auto: { ajuda: 4, salva: 1 } },
+    niveis: { facil: { ajuda: 2.2, salva: 1 }, medio: { ajuda: 1, salva: 0 }, manual: { ajuda: 0, salva: 0 }, auto: { ajuda: 4, salva: 1 }, controle: { ajuda: 4, salva: 0 } },
+    /* grau controlado: a frente não para no ponto, continua subindo; o freio traz de volta. Velocidades em rad/s, ângulos em graus depois do ponto */
+    controle: { sobe: 0.62, noPonto: 0.13, passa: 0.03, comGas: 0.3, freio: 0.45, freioForte: 0.85, semVolta: 17, balanco: 0.35 },
     /* grau automático (só apertar o botão): gás com a frente no alto e força do puxão pra subir */
     gasSozinho: 0.65, puxadaSozinho: 2.2,
     freioSalva: 1300,

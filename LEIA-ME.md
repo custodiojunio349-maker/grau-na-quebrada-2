@@ -45,7 +45,7 @@ Outros comandos: `npm test` confere a física, o trânsito, o GPS, as motos, o d
 - `src/som/gravado.ts`: ronco de 4 cilindros, tirado de um vídeo de moto de verdade com `ferramentas/ronco_do_video.py`. O vídeo é de outra pessoa: peça autorização antes de divulgar ou vender o jogo.
 - `src/ajustes.ts`: opções do menu Ajustes (campo de visão, ajuda no grau, direção, gráficos, som, rádio).
 - `src/camera.ts`: os 4 modos de câmera. No PC, a tecla F prende o mouse na câmera (F ou Esc solta).
-- `src/controles.ts`: teclado e botões de toque, com o botão do disco (freio e ré, tecla Q). O botão do piloto empinando dá grau com um toque; em Ajustes, "Grau" troca entre automático, fácil, médio e manual. As setinhas viram a moto (A e D no teclado) e o botão DERRAPAR (tecla X) joga a traseira de lado; os números da derrapagem estão em `derrapa`, no `fisica.ts`. A força do freio e a velocidade da ré ficam em `disco`, no `fisica.ts`.
+- `src/controles.ts`: teclado e botões de toque, com o botão do disco (freio e ré, tecla Q). O botão do piloto empinando dá grau com um toque; em Ajustes, "Grau" troca entre automático (não cai), controlado (o padrão: a frente passa do ponto e o jogador segura no freio) e manual. Os números do controlado estão em `grau.controle`, em `src/config/fisica.ts`: `noPonto` menor deixa mais fácil. As setinhas viram a moto (A e D no teclado) e o botão DERRAPAR (tecla X) joga a traseira de lado; os números da derrapagem estão em `derrapa`, no `fisica.ts`. A força do freio e a velocidade da ré ficam em `disco`, no `fisica.ts`.
 - `src/mapa.ts`: mapinha, mapa grande e GPS.
 - `src/mundo/pista.ts`: modo Pista de grau.
 - `src/mundo/ceu.ts`: hora do dia, luz e chuva.

@@ -24,7 +24,7 @@ export class Controles {
   readonly entrada: Entrada = entradaVazia();
   sensibilidade = 1;
   /** grau automático: toque rápido liga e fica; outro toque desliga. Segurar também vale */
-  umToque = true; private tGrau = 0; private desligou = false;
+  umToque = true; /** o freio desliga o grau que ficou ligado? no grau controlado, só depois que a frente desce */ freioDesliga = () => true; private tGrau = 0; private desligou = false;
   /** andando a pé: x = direita, y = pra frente */
   readonly andar = { x: 0, y: 0, corre: false };
   private forca: Record<Acao, Map<string, number>> = { gas: new Map(), freioT: new Map(), freioD: new Map(), grau: new Map(), pe: new Map(), esq: new Map(), dir: new Map(), disco: new Map(), derrapa: new Map() };
@@ -55,7 +55,7 @@ export class Controles {
     if (v) { this.desligou = g.has('trava'); this.tGrau = performance.now(); if (this.desligou) this.soltaGrau(); else this.muda('grau', quem, 1); }
     else if (g.has(quem)) { if (performance.now() - this.tGrau < 280) g.set('trava', 1); this.muda('grau', quem, 0); }
   }
-  muda(a: Acao, quem: string, v: number | boolean) { if (+v > 0 && (a === 'freioT' || a === 'freioD' || a === 'disco')) this.forca.grau.delete('trava'); if (+v > 0) this.forca[a].set(quem, +v); else this.forca[a].delete(quem); this.junta(); }
+  muda(a: Acao, quem: string, v: number | boolean) { if (+v > 0 && (a === 'freioT' || a === 'freioD' || a === 'disco') && this.freioDesliga()) this.forca.grau.delete('trava'); if (+v > 0) this.forca[a].set(quem, +v); else this.forca[a].delete(quem); this.junta(); }
   solta() { for (const k of Object.keys(this.forca) as Acao[]) this.forca[k].clear(); this.manche = { x: 0, y: 0 }; this.junta(); }
   /** segurando a setinha a moto vai virando mais, até o máximo */
   quadro(dt: number) { const e = this.entrada, f = this.alvoDir - e.dir, p = 2 * this.sensibilidade * dt; e.dir = Math.abs(f) <= p ? this.alvoDir : e.dir + Math.sign(f) * p; }
