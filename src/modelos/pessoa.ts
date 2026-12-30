@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { BAIXO, Batch, V, bxg, cano, limita, loft, mtx, pintura, sph } from './geometria';
 import type { Moto3D } from './moto3d';
+import { VOLTA, corrida, metros, mix, suave } from './passada';
+export { passada } from './passada';
 
 /** Roupas: blusa, manga, calça, tênis e pele. */
 export interface Roupa { blusa: number; manga: number; calca: number; canela?: number; tenis: number; pele: number; cabelo: number; mochila?: number; capacete?: boolean; bone?: number; /** personagens da história ganham rosto detalhado */ rosto?: Rosto }
@@ -76,16 +78,27 @@ export function pose(J, s) {
   for (const [k, sg] of [['L', 1], ['R', -1]] as [string, number][]) {
     const sho = V(sg * .205, .5, 0).applyMatrix4(J.torso.matrix), hp = V(sg * .09, 0, 0).add(s.hip), hd = s['h' + k].clone(), ft = s['f' + k].clone().add(V(0, .07, 0));
     ik(J['u' + k], J['f' + k], sho, hd, UA, FA, s.elbow ? V(sg * s.elbow.x, s.elbow.y, s.elbow.z) : V(sg * .5, -.5, -.6)); ik(J['t' + k], J['s' + k], hp, ft, TH, SHN, V(sg * (s.knee || .1), .1, 1));
-    J['h' + k].position.copy(hd); J['sh' + k].position.copy(ft).y -= .015; J['sh' + k].rotation.x = s.toe || 0;
+    J['h' + k].position.copy(hd); J['sh' + k].position.copy(ft).y -= .015; J['sh' + k].rotation.x = s['toe' + k] || 0;
   }
 }
-/** maos: 0 soltas, 1 pistola, 2 arma comprida, 3 mexendo na moto agachado */
-export function poseWalk(J, t, sp, air, maos = 0) {
-  const run = sp > 3.2, a = limita(sp * .16, 0, .5), st = Math.sin(t), ct = Math.cos(t), bob = Math.abs(ct) * .03 * Math.min(1, sp);
+/** onde está o pé em cada ponto da passada (0 a 1): encosta na frente, vai pra trás com o chão, empurra com a ponta e volta dobrado pelo alto */
+function pe(p: number, v: number, R: number, m: number) {
+  p -= Math.floor(p); const chao = mix(.62, .3, R), vao = chao * metros(v) * m, frente = vao * mix(.5, .37, R), tras = frente - vao, sai = mix(.55, .95, R) * m;
+  if (p < chao) { const q = p / chao, a = sai * suave((q - .5) / .5) - mix(.26, .06, R) * m * (1 - suave(q / .22)); return { z: frente - vao * q, y: a > 0 ? .13 * Math.sin(a) : -.07 * Math.sin(a), a }; }
+  const q = (p - chao) / (1 - chao), k = -vao / chao * (1 - chao) * .3, h = q * q * (3 - 2 * q); return { z: tras + vao * h + k * (q * (1 - q) * (1 - q) - q * q * (1 - q)), y: .13 * Math.sin(sai) * (1 - q) + mix(.075, .36, R) * m * Math.sin(Math.PI * q ** .85), a: mix(sai * (1 + .25 * Math.sin(Math.PI * q)), -mix(.26, .06, R) * m, suave(q * 1.1)) };
+}
+/** t: onde está a passada, em radianos. maos: 0 soltas, 1 pistola, 2 arma comprida, 3 mexendo na moto agachado. vira: inclina pra dentro da curva */
+export function poseWalk(J, t, sp, air, maos = 0, vira = 0) {
   if (air) return pose(J, { hip: V(0, .98, 0), lean: .15, hL: V(.5, 1.45, .2), hR: V(-.5, 1.45, .2), fL: V(.12, .25, .2), fR: V(-.12, .12, -.25) });
   const br = Math.sin(performance.now() * .002) * .008;
-  if (maos === 3) return pose(J, { hip: V(0, .6 + br, -.06), lean: .42, hL: V(.1 + Math.sin(t * 9) * .02, .74, .46), hR: V(-.1, .74 + Math.sin(t * 13) * .025, .48), fL: V(.16, 0, .16), fR: V(-.14, 0, -.2), knee: .5 }); const arma = maos ? { hR: V(-.1, 1.3, maos === 1 ? .48 : .26), hL: V(maos === 1 ? -.04 : -.06, maos === 1 ? 1.28 : 1.34, maos === 1 ? .47 : .56), elbow: { x: .7, y: -.7, z: -.1 }, look: 0 } : {};
-  pose(J, { hip: V(0, .92 - bob + br - (run ? .04 : 0), 0), lean: run ? .22 : .03, hL: V(.27, (run ? 1.12 : .9) + Math.abs(st) * a * .3, (run ? .2 : .04) - st * a), hR: V(-.27, (run ? 1.12 : .9) + Math.abs(st) * a * .3, (run ? .2 : .04) + st * a), fL: V(.1, Math.max(0, ct) * a * .5, st * a * 1.05), fR: V(-.1, Math.max(0, -ct) * a * .5, -st * a * 1.05), ...arma });
+  if (maos === 3) return pose(J, { hip: V(0, .6 + br, -.06), lean: .42, hL: V(.1 + Math.sin(t * 9) * .02, .74, .46), hR: V(-.1, .74 + Math.sin(t * 13) * .025, .48), fL: V(.16, 0, .16), fR: V(-.14, 0, -.2), knee: .5 });
+  const R = corrida(sp), m = suave(sp / .9), p = t / VOLTA, L = pe(p, sp, R, m), D = pe(p + .5, sp, R, m), c = Math.cos(t), solto = maos ? .3 : 1, lado = mix(.095, .06, R * m);
+  const hip = V(0, .92 + br * (1 - m) + m * mix(-.022 + .016 * Math.cos(2 * t - 3.9), -.055 + .038 * Math.cos(2 * t - 5), R), 0), lean = mix(.03, .19, R * m), twist = c * m * mix(.07, .2, R) * solto, roll = -vira * .16 * R;
+  J.torso.position.copy(hip); J.torso.rotation.set(lean, twist, roll); J.torso.updateMatrix();
+  /* o braço balança ao contrário da perna, com o cotovelo dobrado quando corre */
+  const mao = (sg: number) => { const s = -sg * c * m, a = mix(.06 + .34 * s, -.2 + .72 * s, R), b = a + mix(.24 + .16 * Math.max(0, s), 1.62 + .18 * s, R), h = V(sg * .205, .5, 0).applyMatrix4(J.torso.matrix); h.x += sg * mix(.05, .035 - .1 * Math.max(0, s) - .03, R); h.y -= Math.cos(a) * UA + Math.cos(b) * FA; h.z += Math.sin(a) * UA + Math.sin(b) * FA; return h; };
+  const arma = maos ? { hR: V(-.1, 1.3, maos === 1 ? .48 : .26), hL: V(maos === 1 ? -.04 : -.06, maos === 1 ? 1.28 : 1.34, maos === 1 ? .47 : .56), elbow: { x: .7, y: -.7, z: -.1 } } : { hL: mao(1), hR: mao(-1), elbow: { x: mix(.45, .3, R), y: -.15, z: -1 } };
+  pose(J, { hip, lean, twist, roll, look: -twist * .9, toeL: L.a, toeR: D.a, fL: V(lado, L.y, L.z), fR: V(-lado, D.y, D.z), ...arma });
 }
 /** Piloto montado. corpo: -1 pra frente, 1 pra trás. pe: 0 nenhum, 1 pé no chão. */
 export function poseRide(J: Pessoa, K: Moto3D, p: { ang: number; corpo: number; guidao: number; pe: number; ladoPe: number; treme: number; curva: number; vento: number; ar: number }) {

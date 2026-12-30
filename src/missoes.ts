@@ -1,6 +1,6 @@
 /** As três missões do Nando: história e regras. Só contas e textos; quem desenha é historia.ts. */
-export type Quem = 'nando' | 'gil' | 'bia' | 'cida' | 'raimundo' | 'nogueira' | 'tico' | 'coruja' | 'parafuso' | 'clara';
-export const GENTE: Record<Quem, { nome: string; cor: string }> = { nando: { nome: 'Nando', cor: '#ff7a2f' }, gil: { nome: 'Gil', cor: '#ff9d5c' }, bia: { nome: 'Bia', cor: '#ff6b8f' }, cida: { nome: 'Dona Cida', cor: '#f2b6d0' }, raimundo: { nome: 'Seu Raimundo', cor: '#8fc7ff' }, nogueira: { nome: 'Sargento Nogueira', cor: '#7fa8ff' }, tico: { nome: 'Tico', cor: '#ff9d3c' }, coruja: { nome: 'Coruja', cor: '#b9a6ff' }, parafuso: { nome: 'Parafuso', cor: '#ff6b4a' }, clara: { nome: 'Dona Clara', cor: '#7fd8ff' } };
+export type Quem = 'nando' | 'gil' | 'bia' | 'cida' | 'raimundo' | 'nogueira' | 'tico' | 'coruja' | 'parafuso' | 'clara' | 'davi';
+export const GENTE: Record<Quem, { nome: string; cor: string }> = { nando: { nome: 'Nando', cor: '#ff7a2f' }, gil: { nome: 'Gil', cor: '#ff9d5c' }, bia: { nome: 'Bia', cor: '#ff6b8f' }, cida: { nome: 'Dona Cida', cor: '#f2b6d0' }, raimundo: { nome: 'Seu Raimundo', cor: '#8fc7ff' }, nogueira: { nome: 'Sargento Nogueira', cor: '#7fa8ff' }, tico: { nome: 'Tico', cor: '#ff9d3c' }, coruja: { nome: 'Coruja', cor: '#b9a6ff' }, parafuso: { nome: 'Parafuso', cor: '#ff6b4a' }, clara: { nome: 'Dona Clara', cor: '#7fd8ff' }, davi: { nome: 'Davi', cor: '#b6ff5c' } };
 export type Passo =
   | { t: 'fala'; f: [Quem, string][]; noite?: boolean }
   | { t: 'ir'; x: number; z: number; nome: string; txt: string; tempo?: number }
