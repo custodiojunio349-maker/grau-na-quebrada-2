@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { comRelevoFino, costuraGrao } from './relevo';
 /** Ferramentas de modelagem: tudo no jogo é desenhado por código com estas funções. */
 export const limita = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 export const mistura = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -65,10 +66,11 @@ export function textura(w: number, h: number, desenha: (g: CanvasRenderingContex
 }
 export const luz = textura(64, 64, (g, w) => { const l = g.createRadialGradient(32, 32, 0, 32, 32, 32); l.addColorStop(0, '#fff'); l.addColorStop(0.35, 'rgba(255,255,255,.42)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, 0, w, w); }, false);
 /** Material único da moto e das pessoas: cor, aspereza e metal vêm de cada peça. */
-export const pintura = new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.15 });
+export const pintura = comRelevoFino(new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.15 }));
 pintura.onBeforeCompile = s => {
   s.vertexShader = 'attribute vec2 asp;varying vec2 vAsp;\n' + s.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvAsp=asp;');
   s.fragmentShader = 'varying vec2 vAsp;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vAsp.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vAsp.y;');
+  costuraGrao(s);
 };
 
 /**

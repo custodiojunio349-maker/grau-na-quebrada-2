@@ -1,5 +1,6 @@
 import { naTela } from '../longe';
 import * as THREE from 'three';
+import { comRelevoFino } from '../../modelos/relevo';
 import { ASPECTO, Batch, V, bxg, cyl, loft, luz, mtx, pintura } from '../../modelos/geometria';
 import { TIPOS, type Carro } from './transito';
 
@@ -20,7 +21,7 @@ export function modelo(tipo: number) {
   return b.build(pintura).geometry;
 }
 /** a cor de cada carro pinta só a lataria: roda, vidro e para-choque ficam como são */
-const lataria = pintura.clone(); lataria.onBeforeCompile = (s, r) => { pintura.onBeforeCompile(s, r); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(color.r>.97&&color.b>.97)vColor*=instanceColor;\n#endif'); };
+const lataria = comRelevoFino(pintura.clone()); lataria.onBeforeCompile = (s, r) => { pintura.onBeforeCompile(s, r); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(color.r>.97&&color.b>.97)vColor*=instanceColor;\n#endif'); };
 const MAX = 40, M = new THREE.Matrix4(), Mf = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), P = V(0, 0, 0), U = V(1, 1, 1), K = new THREE.Color(), N = V(0, 0, 0), Y = V(0, 1, 0);
 
 export class DesenhoDosCarros {

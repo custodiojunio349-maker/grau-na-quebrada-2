@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cz, poeRelevo, relevoDesenhado, salpica } from './modelos/relevo';
 import { MOTOS, type NomeMoto } from './config/fisica';
 import { MODELOS, ORDEM, ORIGINAL, PECAS, ficha, precoPeca, type Categoria, type Pecas } from './config/loja';
 import { descarta, fazMoto } from './modelos/garagem3d';
@@ -23,7 +24,7 @@ export class Garagem {
   private salao() {
     const c = this.cena; c.background = new THREE.Color(0x1d1613); c.fog = new THREE.Fog(0x1d1613, 7, 15);
     const chao = textura(256, 256, g => { g.fillStyle = '#6b5f57'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { const v = 80 + Math.random() * 50; g.fillStyle = `rgba(${v},${v * 0.9},${v * 0.82},.35)`; const s = Math.random() * 3; g.fillRect(Math.random() * 256, Math.random() * 256, s, s); } g.strokeStyle = '#4a403a'; g.lineWidth = 2; g.strokeRect(0, 0, 256, 256); }); chao.repeat.set(8, 8);
-    const piso = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ map: chao, roughness: 0.55, envMapIntensity: 0.4 })); piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; c.add(piso);
+    const rl = relevoDesenhado(256, 256, 1.8, g => { g.fillStyle = cz(128); g.fillRect(0, 0, 256, 256); salpica(g, 2600, .12, 2.4); g.strokeStyle = cz(40); g.lineWidth = 5; g.strokeRect(0, 0, 256, 256); }); rl.repeat.set(8, 8); const piso = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), poeRelevo(new THREE.MeshStandardMaterial({ map: chao, roughness: 0.55, envMapIntensity: 0.4 }), rl)); piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; c.add(piso);
     const p = new Batch(); p.add(bxg(14, 5, 0.2), 0x7a3b28, mtx(0, 2.5, -3.6)); p.add(bxg(14, 1.1, 0.24), 0x15403d, mtx(0, 0.55, -3.6)); p.add(bxg(14, 0.06, 0.26), 0xe3b93a, mtx(0, 1.12, -3.6)); p.add(bxg(2.6, 1.3, 0.06), 0x274a86, mtx(1.4, 2.3, -3.46)); for (let i = 0; i < 9; i++) p.add(bxg(0.07, 0.35 + (i % 3) * 0.2, 0.05), [0xb9bec6, 0xd8401a, 0x17181b][i % 3], mtx(0.4 + i * 0.25, 2.3, -3.41));
     for (let k = 0; k < 3; k++) for (let h = 0; h < 4 - k; h++) p.add(new THREE.TorusGeometry(0.3, 0.11, 8, 18).rotateX(Math.PI / 2), 0x17181b, mtx(-2.6 + k * 0.85, 0.12 + h * 0.22, -3)); p.add(cyl(1.55, 1.6, 0.05, 48), 0x33373e, mtx(0, 0.025, 0)); p.add(new THREE.TorusGeometry(1.56, 0.02, 6, 60).rotateX(Math.PI / 2), 0xd8401a, mtx(0, 0.05, 0));
     const m = p.build(pintura); m.receiveShadow = true; c.add(m); const l = new THREE.MeshBasicMaterial({ color: 0xfff0d8, fog: false }); for (const x of [-1.6, 1.6]) { const t = new THREE.Mesh(bxg(2.4, 0.05, 0.12), l); t.position.set(x, 3.5, -3.2); c.add(t); }

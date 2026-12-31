@@ -53,6 +53,7 @@ Outros comandos: `npm test` confere a física, o trânsito, o GPS, as motos, o d
 - `src/modelos/passada.ts`: tamanho do passo andando e correndo. O desenho da corrida está em `poseWalk`, em `src/modelos/pessoa.ts`.
 - `src/mundo/pista.ts`: modo Pista de grau.
 - `src/mundo/ceu.ts`: hora do dia, luz e chuva.
+- `src/modelos/relevo.ts`: relevo (normal map) de tijolo, telha, calçada, grama e concreto, feito a partir de desenhos de altura. Liga nos gráficos médio e alto; o grão fino de couro, pano e concreto só no alto.
 - `src/mundo/cidade/`: modo Cidade. `tracado.ts` tem as ruas, os lugares, as favelas, as caixinhas, as lojas com cofre e o banco, `transito.ts` os carros, semáforos e pedestres, `fachadas.ts` as paredes e placas, `cidade.ts` monta tudo, `torres.ts` os prédios altos e `bh.ts` os lugares de Belo Horizonte (Praça Sete, Mercado Central, Praça da Estação, Viaduto Santa Tereza, Parque Municipal, Praça da Liberdade, Pampulha, Mineirão, Praça do Papa e a Serra do Curral).
 
 ## Etapas
