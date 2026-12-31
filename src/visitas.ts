@@ -3,6 +3,7 @@ import { FACCOES } from './faccoes';
 import { ORIGINAL, ORDEM } from './config/loja';
 import { descarta, fazMoto } from './modelos/garagem3d';
 import { NANDO, makePerson, passada, poseRide, poseWalk, type Pessoa } from './modelos/pessoa';
+import { carregaMoto, temMoto } from './modelos/arquivos';
 import type { Moto3D } from './modelos/moto3d';
 import type { Longe } from './mundo/longe';
 import type { Carro } from './mundo/cidade/transito';
@@ -39,7 +40,7 @@ export class Visitas {
     this.carros = []; let fez = false;
     for (const b of this.l.values()) {
       const c = (b.agora = this.onde(b)), v = b.v, chave = JSON.stringify(v.vis), naMoto = c.modo === 'moto'; b.dono.x = c.x; b.dono.z = c.z;
-      if (naMoto && b.feita !== chave && !fez) { fez = true; this.desmonta(b, longe); const w = v.vis; b.m = fazMoto(ORDEM[w.tipo], { ...ORIGINAL, escape: w.escape, retro: w.retro, tinta: w.cor, tintaAro: w.aro || undefined, ...(w.brilho >= 0 ? { brilho: w.brilho } : {}) }); b.feita = chave; this.cena.add(b.m.root); b.m.root.traverse(o => { if (o instanceof THREE.Mesh) longe?.poe(o, [[.035, 14], [.09, 40]], b.dono); }); }
+      if (naMoto && !temMoto(ORDEM[v.vis.tipo])) carregaMoto(ORDEM[v.vis.tipo]).catch(() => { /* tenta de novo depois */ }); else if (naMoto && b.feita !== chave && !fez) { fez = true; this.desmonta(b, longe); const w = v.vis; b.m = fazMoto(ORDEM[w.tipo], { ...ORIGINAL, escape: w.escape, retro: w.retro, tinta: w.cor, tintaAro: w.aro || undefined, ...(w.brilho >= 0 ? { brilho: w.brilho } : {}) }); b.feita = chave; this.cena.add(b.m.root); b.m.root.traverse(o => { if (o instanceof THREE.Mesh) longe?.poe(o, [[.035, 14], [.09, 40]], b.dono); }); }
       const J = b.j.root, m = b.m; if (m) m.root.visible = naMoto; J.visible = c.modo !== 'carro' && (!naMoto || !!m); let topo = 1.95;
       if (naMoto && m) { if (J.parent !== m.body) { m.body.add(J); J.position.set(0, 0, 0); J.rotation.set(0, 0, 0); m.dobra(1); } m.root.position.set(c.x, c.y, c.z); m.root.rotation.set(0, c.rumo, c.inclina); m.body.position.set(0, c.alto, 0); m.body.rotation.x = -c.ang; m.fr.rotation.y = c.guidao; m.rw.rotation.x += c.v / m.r * dt; m.fw.rotation.x += c.v / .36 * dt; poseRide(b.j, m, { ang: c.ang, corpo: c.ang > .2 ? 1 : 0, guidao: c.guidao, pe: 0, ladoPe: 1, treme: 0, curva: Math.max(-1, Math.min(1, c.inclina / .7)), vento: 0, ar: 0 }); topo = 2.1 + Math.max(0, Math.sin(c.ang)) * .5; }
       else if (c.modo === 'carro') { Object.assign(b.carro, { tipo: v.carro[0], cor: v.carro[1], x: c.x, z: c.z, rumo: c.rumo, v: c.v }); this.carros.push(b.carro); topo = 2.5; }

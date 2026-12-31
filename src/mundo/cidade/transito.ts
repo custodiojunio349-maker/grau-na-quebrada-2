@@ -8,9 +8,11 @@ export const temSinal = (i: number, j: number) => j === AVENIDA && i > 0 && i < 
 /** cor do semáforo pra quem vem pela avenida e pra quem vem pela rua */
 export function sinal(t: number, i: number): { avenida: Cor; rua: Cor } { const p = (((t + i * 5) % CICLO) + CICLO) % CICLO; return p < 14 ? { avenida: 'verde', rua: 'vermelho' } : p < 17 ? { avenida: 'amarelo', rua: 'vermelho' } : p < 18.5 ? { avenida: 'vermelho', rua: 'vermelho' } : p < 27.5 ? { avenida: 'vermelho', rua: 'verde' } : p < 30.5 ? { avenida: 'vermelho', rua: 'amarelo' } : { avenida: 'vermelho', rua: 'vermelho' }; }
 
-export const TIPOS = [{ nome: 'hatch', c: 1.95, l: 0.86 }, { nome: 'seda', c: 2.2, l: 0.87 }, { nome: 'picape', c: 2.45, l: 0.92 }, { nome: 'perua', c: 2.3, l: 0.93 }, { nome: 'bau', c: 2.95, l: 1.02 }];
+export const TIPOS = [{ nome: 'hatch', c: 1.95, l: 0.86 }, { nome: 'seda', c: 2.2, l: 0.87 }, { nome: 'picape', c: 2.45, l: 0.92 }, { nome: 'perua', c: 2.3, l: 0.93 }, { nome: 'bau', c: 2.95, l: 1.02 }, { nome: 'moto', c: 1.05, l: .4 }];
+/** o tipo dos motoqueiros: andam no trânsito como os carros, mas são motos com gente em cima */
+export const MOTO = 5;
 interface Curva { no: number; px: number[]; pz: number[]; tam: number; d: number; faixa: number; origem: string }
-export interface Carro { id: number; tipo: number; cor: number; i: number; j: number; d: number; faixa: number; s: number; tam: number; v: number; v0: number; prox: number; plano: Curva | null; naCurva: boolean; x: number; z: number; rumo: number; freia: boolean; parado: number; buzina: number; susto: number; /** viatura em ronda: anda no trânsito como qualquer carro */ viatura?: boolean; /** altura no elevador do desmanche */ sobe?: number }
+export interface Carro { id: number; tipo: number; cor: number; i: number; j: number; d: number; faixa: number; s: number; tam: number; v: number; v0: number; prox: number; plano: Curva | null; naCurva: boolean; x: number; z: number; rumo: number; freia: boolean; parado: number; buzina: number; susto: number; /** viatura em ronda: anda no trânsito como qualquer carro */ viatura?: boolean; /** altura no elevador do desmanche */ sobe?: number; /** motoqueiro: que moto, peças e roupa (motoqueiros.ts escolhe) */ piloto?: object; /** segundos fugindo de um assalto */ fuga?: number; /** ângulo do grau que o motoqueiro está dando, e quanto falta pra ele acabar */ empina?: number; tGrau?: number }
 export interface Obstaculo { x: number; z: number; r: number }
 
 const recuo = (i: number, j: number, d: number) => (d % 2 ? MEIO_Z[j] : MEIO_X[i]) + 3.6;
@@ -22,18 +24,19 @@ function trecho(i: number, j: number, d: number, faixa: number) { const [dx, dz]
 export class Transito {
   carros: Carro[] = []; t = 0;
   constructor(quantos: number, private rnd: () => number = Math.random) { for (let k = 0; k < quantos; k++) this.poe(this.novo(k)); }
-  private novo(id: number): Carro { const q = this.rnd(), c = { id, tipo: q < 0.38 ? 0 : q < 0.64 ? 1 : q < 0.8 ? 2 : q < 0.92 ? 3 : 4, cor: Math.floor(this.rnd() * 9), i: 0, j: 0, d: 0, faixa: 0, s: 0, tam: 1, v: 0, v0: 8 + this.rnd() * 4.5, prox: 0, plano: null, naCurva: false, x: 0, z: 0, rumo: 0, freia: false, parado: 0, buzina: 0, susto: 0 } as Carro; this.carros.push(c); return c; }
-  quantidade(n: number) { const civis = this.carros.filter(c => !c.viatura); while (civis.length > n) this.tira(civis.pop()!); for (let k = civis.length; k < n; k++) this.poe(this.novo(k)); }
+  private novo(id: number, moto = false): Carro { const q = this.rnd(), c = { id, tipo: moto ? MOTO : q < 0.38 ? 0 : q < 0.64 ? 1 : q < 0.8 ? 2 : q < 0.92 ? 3 : 4, cor: Math.floor(this.rnd() * 9), i: 0, j: 0, d: 0, faixa: 0, s: 0, tam: 1, v: 0, v0: moto ? 9.5 + this.rnd() * 5 : 8 + this.rnd() * 4.5, prox: 0, plano: null, naCurva: false, x: 0, z: 0, rumo: 0, freia: false, parado: 0, buzina: 0, susto: 0 } as Carro; this.carros.push(c); return c; }
+  /** quantos carros e quantas motos andam pela rua */
+  quantidade(n: number, motos = 0) { for (const [q, moto] of [[n, false], [motos, true]] as const) { const l = this.carros.filter(c => !c.viatura && (c.tipo === MOTO) === moto); while (l.length > q) this.tira(l.pop()!); for (let k = l.length; k < q; k++) this.poe(this.novo(moto ? 500 + k : k, moto)); } }
   tira(c: Carro) { const i = this.carros.indexOf(c); if (i >= 0) this.carros.splice(i, 1); }
   /** tira um carro da rua (foi roubado) e põe outro longe daqui */
-  troca(c: Carro, longe: { x: number; z: number }) { this.tira(c); this.poe(this.novo(1000 + Math.floor(this.rnd() * 1e6)), longe); }
+  troca(c: Carro, longe: { x: number; z: number }) { this.tira(c); this.poe(this.novo(1000 + Math.floor(this.rnd() * 1e6), c.tipo === MOTO), longe); }
   /** cria uma viatura em ronda */
   viatura(longeDe?: { x: number; z: number }) { const c = this.novo(900 + Math.floor(this.rnd() * 1e6)); c.viatura = true; c.tipo = 1; c.v0 = 9; this.poe(c, longeDe); return c; }
   /** coloca o carro num trecho livre, longe do jogador */
   poe(c: Carro, longeDe?: { x: number; z: number }) {
     for (let k = 0; k < 80; k++) {
       const av = this.rnd() < 0.3, i = longeDe ? Math.max(0, Math.min(NX - 1, linhaX(longeDe.x) - 3 + Math.floor(this.rnd() * 7))) : Math.floor(this.rnd() * NX), j = av ? AVENIDA : Math.floor(this.rnd() * N), d = av ? Math.floor(this.rnd() * 2) * 2 : Math.floor(this.rnd() * 4); if (!aberta(i, j, d)) continue; const faixa = d % 2 === 0 && j === AVENIDA && this.rnd() < 0.5 ? 1 : 0, r = trecho(i, j, d, faixa), s = 4 + this.rnd() * (r.tam - 12), x = r.x + DIR[d][0] * s, z = r.z + DIR[d][1] * s;
-      if (longeDe) { const q = Math.hypot(x - longeDe.x, z - longeDe.z); if (q < 110 || q > 200) continue; } if (this.carros.some(o => o !== c && Math.hypot(o.x - x, o.z - z) < 11)) continue; Object.assign(c, { i, j, d, faixa, s, tam: r.tam, plano: null, naCurva: false, v: 4, parado: 0, x, z, rumo: Math.atan2(DIR[d][0], DIR[d][1]) }); this.escolhe(c); return;
+      if (longeDe) { const q = Math.hypot(x - longeDe.x, z - longeDe.z); if (q < 110 || q > 200) continue; } if (this.carros.some(o => o !== c && Math.hypot(o.x - x, o.z - z) < 11)) continue; Object.assign(c, { i, j, d, faixa, s, tam: r.tam, plano: null, naCurva: false, v: 4, parado: 0, empina: 0, fuga: 0, x, z, rumo: Math.atan2(DIR[d][0], DIR[d][1]) }); this.escolhe(c); return;
     }
   }
   private escolhe(c: Carro) {
@@ -57,13 +60,14 @@ export class Transito {
   passo(dt: number, soltos: Obstaculo[], jogador: Obstaculo | null, chuva = 0) {
     this.t += dt;
     for (const c of this.carros) {
-      const T = TIPOS[c.tipo]; let folga = 60, vl = 0, v0 = c.v0 * (1 - chuva * 0.2); const alvo = (g: number, v: number) => { if (g < folga) { folga = g; vl = v; } };
+      const T = TIPOS[c.tipo]; let folga = 60, vl = 0, v0 = c.v0 * (1 - chuva * 0.2) * (c.fuga ? 1.7 : 1); const alvo = (g: number, v: number) => { if (g < folga) { folga = g; vl = v; } };
       for (const o of this.carros) {
         if (o === c) continue; const junto = T.c + TIPOS[o.tipo].c + 1.5;
         if (!c.naCurva) { if (o.i === c.i && o.j === c.j && o.d === c.d && o.faixa === c.faixa) { const g = (o.naCurva ? c.tam + o.s : o.s) - c.s; if (g > 0) alvo(g - junto, o.v); } if (c.plano && !o.naCurva && o.i + o.j * NX === c.plano.no && o.d === c.plano.d && o.faixa === c.plano.faixa) alvo(c.tam - c.s + c.plano.tam + o.s - junto, o.v); }
         else { const p = c.plano!; if (!o.naCurva && o.i + o.j * NX === p.no && o.d === p.d && o.faixa === p.faixa) alvo(p.tam - c.s + o.s - junto, o.v); else if (o.naCurva && o.plano!.origem === p.origem && o.s > c.s) alvo(o.s - c.s - junto + 0.5, o.v); }
       }
       if (!c.naCurva) { const ate = c.tam - c.s - T.c * 0.3, vira = c.prox !== c.d; if (!c.plano && ate < (c.v * c.v) / 5 + 7 && !this.podeEntrar(c, soltos)) alvo(ate, 0); if (vira) v0 = Math.min(v0, Math.sqrt(20 + 4 * Math.max(0, ate))); if (c.plano && temSinal(c.plano.no % NX, (c.plano.no / NX) | 0) && ate > 4) { const s = sinal(this.t, c.plano.no % NX); if ((c.d % 2 ? s.rua : s.avenida) !== 'verde' && ate > (c.v * c.v) / 7) { c.plano = null; alvo(ate, 0); } } } else if (c.plano!.d !== c.d) v0 = Math.min(v0, 4.8);
+      if (c.tipo === MOTO) { c.fuga = Math.max(0, (c.fuga ?? 0) - dt); /* de vez em quando, na reta, o motoqueiro também dá um grau */ c.tGrau = (c.tGrau ?? 6 + this.rnd() * 25) - dt; const pode = !c.naCurva && c.v > 6.5 && c.tam - c.s > 14 && !c.susto && !chuva; if (c.tGrau < -2.6 || c.tGrau < 0 && !pode) c.tGrau = 10 + this.rnd() * 30; const alvo = c.tGrau < 0 ? .72 : 0; c.empina = (c.empina ?? 0) + (alvo - (c.empina ?? 0)) * Math.min(1, dt * (alvo ? 3.2 : 5)); }
       /* gente e jogador na frente */
       const sx = Math.sin(c.rumo), cz = Math.cos(c.rumo), olha = T.c + 3.5 + c.v * 1.25; let porJogador = false; const ve = (o: Obstaculo, eu: boolean) => { const dx = o.x - c.x, dz = o.z - c.z; if (Math.abs(dx) > olha || Math.abs(dz) > olha) return; const f = dx * sx + dz * cz, l = Math.abs(dx * cz - dz * sx); if (f > 0 && f < olha && l < T.l + o.r + 0.35) { const g = f - T.c - o.r - 1; if (g < folga) { alvo(g, 0); porJogador = eu; } } };
       for (const o of soltos) ve(o, false);

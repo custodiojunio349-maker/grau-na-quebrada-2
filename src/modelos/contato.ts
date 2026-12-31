@@ -28,7 +28,7 @@ gl_FragColor=vec4(0.,0.,0.,min(a,.88)*(1.-smoothstep(70.,130.,vL)));}` }), max);
   }
   /** a mesma coisa, descobrindo sozinha a inclinação do chão */
   noChao(forma: Forma, x: number, z: number, rumo: number, altura: (x: number, z: number) => number, hf = 0, ht = 0, meio = .68) { const e = .35, y = altura(x, z); this.poe(forma, x, y, z, rumo, (altura(x - e, z) - altura(x + e, z)) / (2 * e), 1, (altura(x, z - e) - altura(x, z + e)) / (2 * e), hf, ht, meio); }
-  pronto() { this.malha.count = this.n; this.malha.instanceMatrix.needsUpdate = true; this.dado.needsUpdate = true; }
+  pronto() { this.malha.count = this.n; this.malha.visible = this.n > 0; this.malha.instanceMatrix.needsUpdate = true; this.dado.needsUpdate = true; }
 }
 const CIMA = new THREE.Vector3(0, 1, 0), N = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), M = new THREE.Matrix4(), P = new THREE.Vector3(), E = new THREE.Vector3();
 

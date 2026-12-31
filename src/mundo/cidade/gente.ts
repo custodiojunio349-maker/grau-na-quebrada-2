@@ -25,6 +25,6 @@ export class DesenhoDaGente {
   }
   quadro(gente: Pessoa[], ox: number, oz: number) {
     const n = this.m.map(() => 0); this.sombra.comeca(); for (const p of gente) { const x = p.x + p.ox, z = p.z + p.oz; if (Math.hypot(x - ox, z - oz) > 130 || !naTela(x, z)) continue; const r = p.roupa % this.m.length, i = n[r]; if (i >= MAX) continue; n[r]++; const y = this.altura(x, z); M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, p.rumo), U); this.m[r].setMatrixAt(i, M); this.a[r].setXY(i, p.fase, p.anda); this.sombra.poe('pe', x, y, z, p.rumo); }
-    this.m.forEach((im, i) => { im.count = n[i]; im.instanceMatrix.needsUpdate = true; this.a[i].needsUpdate = true; }); this.sombra.pronto();
+    this.m.forEach((im, i) => { im.count = n[i]; im.visible = n[i] > 0; im.instanceMatrix.needsUpdate = true; this.a[i].needsUpdate = true; }); this.sombra.pronto();
   }
 }

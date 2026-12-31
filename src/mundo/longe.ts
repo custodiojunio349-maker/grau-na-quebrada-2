@@ -20,7 +20,7 @@ export function fatia(m: THREE.Mesh, lado = 160) {
 }
 /** Troca o modelo detalhado por um simples quando ele está distante: é o que mais alivia o celular. */
 export class Longe {
-  private itens = new Map<THREE.Mesh, Item>(); private fila: Item[] = []; private conta = 0;
+  /** gráficos mais leves trocam mais cedo: 1 = na distância normal */ escala = 1; private itens = new Map<THREE.Mesh, Item>(); private fila: Item[] = []; private conta = 0;
   poe(m: THREE.Mesh, niveis: Nivel[], dono: { x: number; z: number } | null = null) {
     const g = m.geometry; if (!g.index || !g.attributes.asp || this.itens.has(m)) return; let x0 = 0, x1 = 0, z0 = 0, z1 = 0;
     if (!dono) { m.updateWorldMatrix(true, false); const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position as THREE.BufferAttribute).applyMatrix4(m.matrixWorld); x0 = b.min.x; x1 = b.max.x; z0 = b.min.z; z1 = b.max.z; }
@@ -36,7 +36,7 @@ export class Longe {
     if (this.fila.length) this.prepara(this.fila.shift()!); if (++this.conta % 8) return;
     for (const i of this.itens.values()) {
       if (i.geos.length < 2) continue; const dx = i.dono ? i.dono.x - x : Math.max(i.x0 - x, 0, x - i.x1), dz = i.dono ? i.dono.z - z : Math.max(i.z0 - z, 0, z - i.z1), d = Math.hypot(dx, dz);
-      let n = 0; /* folga de 3 m pra não ficar piscando na divisa */ i.niveis.forEach(([, dist], k) => { if (d > dist + (i.n > k ? 0 : 3)) n = k + 1; }); if (n !== i.n) { i.n = n; i.m.geometry = i.geos[n]; }
+      let n = 0; /* folga de 3 m pra não ficar piscando na divisa */ i.niveis.forEach(([, dist], k) => { if (d > dist * this.escala + (i.n > k ? 0 : 3)) n = k + 1; }); if (n !== i.n) { i.n = n; i.m.geometry = i.geos[n]; }
     }
   }
   get quantos() { return this.itens.size; }
