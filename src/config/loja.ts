@@ -17,7 +17,7 @@ export const MODELOS: Record<NomeMoto, { preco: number; frase: string; cor: numb
   harpia: { preco: 27000, frase: 'Quatro cilindros à mostra. Rápida e mansa.', cor: 0x15834c, fator: 1.6, tanque: 48 },
   albatroz: { preco: 31000, frase: 'Dois faróis redondos e motor de três cilindros.', cor: 0xf2f2f0, fator: 1.7, tanque: 52 },
   guara: { preco: 36000, frase: 'Gigante com três baús. Pesada, mas empina.', cor: 0xc8131d, fator: 1.8, tanque: 56 },
-  condor: { preco: 41000, frase: 'Um cilindro pra cada lado. Força de trator.', cor: 0xc91a1f, fator: 2, tanque: 60 },
+  condor: { preco: 41000, frase: 'Um cilindro pra cada lado, protetor de aço e fôlego pra dar a volta no mundo.', cor: 0xf1f2f3, fator: 2, tanque: 60 },
   arara: { preco: 45000, frase: 'Motor V4, rodas douradas. Viaja a 270.', cor: 0x7fb6d2, fator: 2.1, tanque: 60 },
   gaviao: { preco: 50000, frase: 'A mais cara da vila. Passa de 280 km/h.', cor: 0xf3f3f2, fator: 2.2, tanque: 60 },
 };
