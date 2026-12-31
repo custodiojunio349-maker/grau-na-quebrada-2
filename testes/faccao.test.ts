@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { FACCOES, TEMPO_LAVA, TROCA, comDesconto, lavado } from '../src/faccoes';
 import { ORDEM } from '../src/config/loja';
 import { entradaVazia } from '../src/fisica/moto';
-import { ELEVADOR, FAVELAS, LUGARES, quarteirao, sorteio } from '../src/mundo/cidade/tracado';
+import { ELEVADOR, FAVELAS, LUGARES, sorteio } from '../src/mundo/cidade/tracado';
 import { Transito, type Carro } from '../src/mundo/cidade/transito';
 import { Progresso, doZero, le } from '../src/progresso';
 import { ARMAS, CARROS, FERRAMENTAS, pagaDesmanche, pagaNoTico } from '../src/roubo';
@@ -10,7 +10,7 @@ import { MAX_LARGADOS, Volante } from '../src/volante';
 
 const carro = (x = 0, z = 0): Carro => ({ ...new Transito(1, sorteio(3)).carros[0], tipo: 0, x, z, rumo: 0, v: 0 }), novo = () => { const p = new Progresso(); p.zera(); return p; };
 describe('facções', () => {
-  test('cada favela tem a sua, com chefe, cor e lugar no mapa', () => { expect(FACCOES).toHaveLength(4); expect(new Set(FACCOES.map(f => f.chefe)).size).toBe(4); FAVELAS.forEach(f => { const x = FACCOES.find(o => o.favela === f.nome)!; expect(x.cor).toBe(f.cor); expect(LUGARES.some(l => l.nome === f.nome)).toBe(true); }); expect(new Set(FAVELAS.map(f => f.q.join())).size).toBe(4); const q = quarteirao(5, 4); expect(ELEVADOR.x > q.x0 && ELEVADOR.x < q.x1 && ELEVADOR.z > q.z0 && ELEVADOR.z < q.z1).toBe(true); });
+  test('cada favela tem a sua, com chefe, cor e lugar no mapa', () => { expect(FACCOES).toHaveLength(4); expect(new Set(FACCOES.map(f => f.chefe)).size).toBe(4); FAVELAS.forEach(f => { const x = FACCOES.find(o => o.favela === f.nome)!; expect(x.cor).toBe(f.cor); expect(LUGARES.some(l => l.nome === f.nome)).toBe(true); }); for (const a of FAVELAS) for (const b of FAVELAS) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cz - b.cz)).toBeGreaterThan(300); const q = FAVELAS[2]; expect(ELEVADOR.x > q.x0 && ELEVADOR.x < q.x1 && ELEVADOR.z > q.z0 && ELEVADOR.z < q.z1).toBe(true); });
   test('a primeira é de graça, trocar custa, e a vantagem vale', () => { const p = novo(); p.d.dinheiro = 0; expect(p.entraNaFaccao('pipeiros')).toBe(true); expect(p.entraNaFaccao('pipeiros')).toBe(false); expect(p.entraNaFaccao('espumas')).toBe(false); p.d.dinheiro = TROCA; expect(p.entraNaFaccao('espumas')).toBe(true); expect(p.d.dinheiro).toBe(0); expect(lavado(1000, 'espumas')).toBe(900); expect(lavado(1000, null)).toBe(800); expect(comDesconto(1200, 'tico', 'pipeiros')).toBe(1020); expect(comDesconto(1200, 'tico', 'corujoes')).toBe(1200); });
 });
 describe('dinheiro sujo', () => {

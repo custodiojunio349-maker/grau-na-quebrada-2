@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { textura } from '../modelos/geometria';
-import { poeRelevo, relevo, relevoDe } from '../modelos/relevo';
+import { costuraRuido, poeRelevo, poeRuido, relevo, relevoDe } from '../modelos/relevo';
 
 export const aleat = (a: number, b: number) => a + Math.random() * (b - a);
 export const pega = <T,>(a: T[]) => a[(Math.random() * a.length) | 0];
 /** valores que mudam com a hora e a chuva, lidos direto pelos materiais */
 export const clima = { noite: { value: 0 }, molhado: { value: 0 } };
 /** quebra a repetição misturando a mesma textura em tamanho grande; com chuva escurece e brilha, com poças */
-export function semRepetir(m: THREE.MeshStandardMaterial, esc: string, forca: string, molha = 0) {
+export function semRepetir(m: THREE.MeshStandardMaterial, esc: string, forca: string, molha = 0, /** força das manchas de ruído */ mancha = .3) {
   m.onBeforeCompile = s => {
     s.uniforms.molhado = clima.molhado;
     s.fragmentShader = 'uniform float molhado;float poca;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
@@ -15,7 +15,9 @@ vec3 gr=texture2D(map,vMapUv*${esc}).rgb*texture2D(map,vMapUv*${esc}*.37+.3).rgb
 poca=molhado*${molha.toFixed(2)}*smoothstep(.75,1.15,lg*${forca}*.5+texture2D(map,vMapUv*.021).r*1.6);diffuseColor.rgb*=1.-molhado*${molha.toFixed(2)}*.42;`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor=mix(roughnessFactor,mix(.3,.05,poca),molhado*${molha.toFixed(2)});`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 normal=normalize(mix(normal,nonPerturbedNormal,max(poca*.95,molhado*${molha.toFixed(2)}*.6)));`);
-  };
+    /* manchas grandes e pequenas que nunca se repetem; no asfalto elas também desenham as poças */
+    costuraRuido(s, `float rA=nuvem(vMundo*.11),rB=nuvem(vMundo*.9+40.);diffuseColor.rgb*=1.+(rA-.5)*${(mancha * 1.6).toFixed(2)}+(rB-.5)*${mancha.toFixed(2)};${molha ? `poca=molhado*${molha.toFixed(2)}*smoothstep(.53,.62,rA*.7+ruido(vMundo*.42)*.3);diffuseColor.rgb*=1.-poca*.35;` : ''}`);
+  }; m.customProgramCacheKey = () => ['solo', esc, forca, molha, mancha].join(); poeRuido(m);
 }
 
 let feito: ReturnType<typeof fazMateriais> | null = null;
@@ -26,5 +28,5 @@ function fazMateriais() {
   const cor = textura(n, n, g => { const d = g.createImageData(n, n), bx = (x: number, y: number) => Math.sin(x / n * 6.283 * 2 + 1.3) * Math.sin(y / n * 6.283 * 3) + Math.sin((x + y) / n * 6.283 + 2) * .8; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = y * n + x, v = 92 + alt[k] * 22 + bx(x, y) * 6 + Math.random() * 12; d.data.set([v * 1.02, v * .99, v * .97, 255], k * 4); } g.putImageData(d, 0, 0); g.lineWidth = 1.6; for (let i = 0; i < 5; i++) { let x = Math.random() * n, y = Math.random() * n; g.strokeStyle = 'rgba(22,20,20,.6)'; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 14; k++) g.lineTo((x += aleat(-14, 14)), (y += aleat(-6, 16))); g.stroke(); } });
   const asfalto = new THREE.MeshStandardMaterial({ map: cor, normalMap: relevo(n, alt, .7), roughness: .82, envMapIntensity: .8 }); semRepetir(asfalto, '.137', '7.', 1);
   const gr = textura(512, 512, g => { g.fillStyle = '#7d6a3c'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 24000; i++) { const x = Math.random() * 512, y = Math.random() * 512, m = Math.sin(x / 81) * Math.sin(y / 81); g.strokeStyle = m > -.1 ? `hsla(${aleat(62, 92)},${aleat(28, 48)}%,${aleat(16, 40)}%,.7)` : `hsla(${aleat(28, 40)},${aleat(28, 44)}%,${aleat(28, 50)}%,.5)`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + aleat(-3, 3), y - aleat(2, 8)); g.stroke(); } });
-  const terra = new THREE.MeshStandardMaterial({ map: gr, roughness: 1, envMapIntensity: .5 }); poeRelevo(terra, relevoDe(gr.image, 5)); semRepetir(terra, '.11', '11.'); return { asfalto, terra };
+  const terra = new THREE.MeshStandardMaterial({ map: gr, roughness: 1, envMapIntensity: .5 }); poeRelevo(terra, relevoDe(gr.image, 5), 1, .08); semRepetir(terra, '.11', '11.'); return { asfalto, terra };
 }

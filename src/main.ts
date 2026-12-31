@@ -17,8 +17,9 @@ import { MULTA, Policia } from './policia';
 import { DesenhoDasViaturas } from './mundo/cidade/viatura';
 import { olho as visao, pertoPrimeiro } from './mundo/longe';
 import { Davi } from './davi';
+import { Contatos } from './modelos/contato';
 import type { Balcao } from './falas';
-import { Contador } from './historia';
+import { ONDE, Contador } from './historia';
 import { Voz } from './som/voz';
 import { figurinhaDoGrau } from './modelos/retrato';
 import { Crime, type Solta } from './crime';
@@ -34,7 +35,7 @@ import { makePerson, passada, poseRide, poseWalk } from './modelos/pessoa';
 import { Boneco } from './modelos/boneco';
 import { criaPista } from './mundo/pista';
 import type { Batida, Jogador, Modo, Mundo } from './mundo/mundo';
-import { AVENIDA, ELEVADOR, LESTE, bairro, linha, naRua, foraDaRua } from './mundo/cidade/tracado';
+import { FAVELAS, favelaEm, AVENIDA, ELEVADOR, LESTE, bairro, linha, naRua, foraDaRua } from './mundo/cidade/tracado';
 import { criaCidade, type Cidade } from './mundo/cidade/cidade';
 import { Ceu, Chuva } from './mundo/ceu';
 import { Mapa } from './mapa';
@@ -102,7 +103,7 @@ function reinicia() { reiniciaEm(mundo.inicio); mundo.arruma(); }
 function reiniciaEm(p: { x: number; z: number; rumo: number }) { ctl.soltaGrau(); moto.posiciona(p.x, p.z, p.rumo); monta(); m3.root.rotation.set(0, p.rumo, 0); vaiPara('pilota'); resto = pe = 0; fimManobra(); aviso(); camera.zera(p.rumo, naFisica()); }
 /** botão Voltar: na pista é a largada; na cidade é a rua mais perto, na mão certa e longe dos carros */
 function volta1() {
-  if (mundo.id === 'pista' || fase === 'inicio') { reinicia(); return; } const j = jogador(), p = naRua(j.x, j.z), frente = p.sobe ? Math.cos(j.rumo) >= 0 : Math.sin(j.rumo) >= 0, s = frente ? 1 : -1;
+  if (mundo.id === 'pista' || fase === 'inicio') { reinicia(); return; } const j = jogador(), fv = favelaEm(j.x, j.z); if (fv) { /* na favela volta pra rua que sobe */ const k = limita(fv.naRua(j.x, j.z), 8, fv.rua.length - 9); for (let d = 0; d < 60; d += 3) for (const q of [k - d, k + d]) { const r = fv.rua[q]; if (!r || empurra(r.x, r.z, 1)) continue; reiniciaEm({ x: r.x, z: r.z, rumo: r.rumo + (Math.cos(r.rumo - j.rumo) >= 0 ? 0 : Math.PI) }); return; } } const p = naRua(j.x, j.z), frente = p.sobe ? Math.cos(j.rumo) >= 0 : Math.sin(j.rumo) >= 0, s = frente ? 1 : -1;
   for (let k = 0; k < 24; k++) { const d = (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 6, o = !p.sobe && linha(p.z) === AVENIDA ? 4.6 : 1.95, x = p.sobe ? p.x - o * s : limita(p.x + d, -236, LESTE - 4), z = p.sobe ? limita(p.z + d, -236, 236) : p.z + o * s; if (mundos.cidade!.transito.carros.some(c => Math.hypot(c.x - x, c.z - z) < 8) || foraDaRua(x, z) > 0 || empurra(x, z, 1)) continue; reiniciaEm({ x, z, rumo: p.sobe ? (frente ? 0 : Math.PI) : (s * Math.PI) / 2 }); return; } reinicia();
 }
 
@@ -239,7 +240,7 @@ function criaCrime(cd: Cidade) {
     explode(x, y, z, forte) { for (let k = 0; k < (forte ? 34 : 16); k++) efe.fumaca(x + (Math.random() - .5) * 3, y + Math.random() * 2.2, z + (Math.random() - .5) * 3, k % 3 === 0); for (let k = 0; k < 18; k++) efe.faisca(x + (Math.random() - .5), y + Math.random(), z + (Math.random() - .5)); clarao.position.set(x, y + 1.4, z); clarao.intensity = forte ? 900 : 420; som.explosao({ x, z }, forte); const d = Math.hypot(x - eu().x, z - eu().z); camera.bate(limita((forte ? 1.7 : 1.1) - d / 40, 0, forte ? 1.3 : .8)); if (fase === 'pilota' && d < (forte ? 11 : 5.5) && !poder.invencivel) { moto.queda = 'A explosão te derrubou'; } },
     bipe: q => som.bipe(q), barulho: () => som.pancada(.35, 2200, .09, 'bandpass'), assusta(x, z, r) { cd.pedestres.assusta(x, z, r); crime!.assusta(x, z, r); }, carros: () => cd.transito.carros, longe: cd.longe, levou(c) { cd.transito.troca(c, eu()); c.id = 5000 + prog.d.roubadas; volante.recebe(c); },
   });
-  davi = new Davi(prog, mapa!, { vagas: () => crime!.vagas, levando: () => (fase === 'pilota' && emprestada?.roubada ? emprestada.nome : null), existe: n => !!(emprestada?.roubada && emprestada.nome === n) || soltas.some(s => s.roubada && s.nome === n), aviso, largaOutros() { vila!.larga(); historia!.larga(); }, fechaCelular: () => abreCelular(false) });
+  davi = new Davi(prog, mapa!, { vagas: () => crime!.vagas, levando: () => (fase === 'pilota' && emprestada?.roubada ? emprestada.nome : null), existe: n => !!(emprestada?.roubada && emprestada.nome === n) || soltas.some(s => s.roubada && s.nome === n), aviso, largaOutros() { vila!.larga(); historia!.larga(); } });
   loja = new Comercio(prog, { voz, davi, foto: q => historia!.foto(q), som: e => som.moeda(e), fechou() { pausado = false; }, roubada: () => (emprestada?.roubada && (fase === 'pilota' || longe() < 16) ? emprestada : null), procurado: () => policia!.nivel > 0, entregou: largaRoubada, carro: () => (volante.c ?? (emprestada?.roubada && fase === 'pilota' ? null : volante.perto(eu().x, eu().z, 9)))?.tipo ?? null, desmancha: comecaDesmonte });
 }
 function abreLoja(q: Balcao) { if (desmonte) { aviso('', 'Espere o Parafuso terminar', 1.8); return; } if (volante.c) volante.c.v = 0; if (fase === 'pilota') { fimManobra(); moto.v = moto.rodaT = moto.lateral = 0; } som.cala(); pausado = true; ctl.solta(); armas.segura = false; loja!.abre(q); }
@@ -336,7 +337,17 @@ function passo(dt: number) {
 
 /* ---------- câmera ---------- */
 const olho = V(0, 0, 0), foco = V(0, 0, 0), dirCam = V(0, 0, 1);
-function olha(dt: number) {
+/** sombra de contato embaixo de tudo que se mexe: sua moto, motos paradas, pessoas, viaturas e amigos */
+const contatos = new Contatos(48); cena.add(contatos.malha);
+function sombras() {
+  contatos.comeca(); const h = chao.altura, e = jogador(), perto = (x: number, z: number) => Math.hypot(x - e.x, z - e.z) < 70, vao = (v: number) => Math.max(0, v), A = m3.root.position;
+  if (fase === 'caiu') contatos.noChao('pe', boneco.p[0].x, boneco.p[0].z, 0, h, vao(boneco.p[0].y - h(boneco.p[0].x, boneco.p[0].z) - .3)); else if (fase !== 'pilota' && fase !== 'carro' && fase !== 'inicio') contatos.noChao('pe', ape.x, ape.z, ape.rumo, h, fase === 'ape' ? vao(ape.y - h(ape.x, ape.z)) : 0);
+  if (m3.root.visible) { const b = m3.body.position.y, s = Math.sin(moto.ang) * .68, S = Math.sin(moto.rumo) * .68, C = Math.cos(moto.rumo) * .68, y = A.y; contatos.noChao('moto', A.x, A.z, moto.rumo, h, vao(y + b + s - h(A.x + S, A.z + C)), vao(y + b - s - h(A.x - S, A.z - C))); }
+  for (const s of soltas) if (s.m.root.visible && s.mundo === mundo.id && perto(s.x, s.z)) contatos.noChao('moto', s.x, s.z, s.rumo, h);
+  if (mundo.id === 'cidade') { for (const o of Object.values(ONDE)) if (perto(o[0], o[1])) contatos.noChao('pe', o[0], o[1], o[2], h); if (policia) for (const u of policia.unidades) if (perto(u.c.x, u.c.z)) contatos.noChao('carro', u.c.x, u.c.z, u.c.rumo, h, 0, 0, 2.2); visitas.chaoDeles((x, y, z, rumo, naMoto) => { if (perto(x, z)) contatos.noChao(naMoto ? 'moto' : 'pe', x, z, rumo, h, vao(y - h(x, z)), vao(y - h(x, z))); }); }
+  contatos.pronto();
+}
+function olha(dt: number) { sombras();
   if (fase === 'inicio') { const a = 0.75 + Math.sin(t * 0.2) * 0.2; lente.position.set(moto.x + Math.sin(a) * 3.3, 0.8, moto.z + Math.cos(a) * 3.3); lente.lookAt(moto.x + Math.cos(a) * 0.95, 0.72, moto.z - Math.sin(a) * 0.95); ceu.segue(moto.x, chao.altura(moto.x, moto.z), moto.z, lente.position); nando.head.visible = true; return; }
   const primeira = MODOS[camera.modo].d === 0 && (fase === 'pilota' || fase === 'ape' || fase === 'carro'); nando.head.visible = !primeira; let o: Alvo;
   if (primeira && volante.c) { const c = volante.c; olho.set(c.x + Math.sin(c.rumo) * .75, chao.altura(c.x, c.z) + (c.tipo === 4 ? 2.3 : 1.5), c.z + Math.cos(c.rumo) * .75); } else if (primeira) { nando.torso.updateWorldMatrix(true, false); nando.torso.localToWorld(olho.set(0, 0.78, 0.13)); }
@@ -406,7 +417,7 @@ function traz(n: NomeMoto) {
   if (!prog.gasta(PRECO_GUINCHO, 'Guincho do Gil')) return; const aPe = fase === 'ape', v = aPe ? vaga() : null; emprestada = null; tiraSoltas(s => s.minha); prog.usa(n); if (v) { moto.posiciona(v.x, v.z, v.rumo); poeMoto(); estaciona({ m: m3, nome: n, pecas: pecasAgora(), minha: true, ...v, mundo: mundo.id }); m3.tg.visible = true; tombo.rola = DESCANSO; } else { fimManobra(); moto.v = moto.rodaT = moto.lateral = 0; poeMoto(); } prog.grava(); som.moeda(false); aviso(MOTOS[n].nome, 'O Gil trouxe a sua moto', 2.6);
 }
 function criaCelular() {
-  celular = new Celular(prog, vila!, historia!, davi!, {
+  celular = new Celular(prog, vila!, historia!, {
     fecha: () => abreCelular(false), mapa: () => abreMapa(true), ajustes: () => abreAjustes(true), radio: () => ({ est: aj.radio, vol: aj.musica, faixa: som.tocando }), poeRadio(e, v) { if (e) poeRadio(e); if (v) { aj.musica = v; aplica(); } }, c4Nao: () => (crime!.bomba ? 'Já tem uma armada.' : fase !== 'ape' && !(fase === 'pilota' && Math.abs(moto.v) < 3 && !moto.noAr) ? 'Pare a moto pra armar.' : ''), c4(f) { const q = eu(); crime!.arma(q.x, q.z, 0, f); }, hora: () => hora, chove: () => molha > 0.3, som: () => som.moeda(), montada: () => (fase === 'pilota' && !emprestada ? prog.d.moto : null), guincho: traz,
     guinchoNao: () => (fase === 'carro' ? 'Desça do carro primeiro.' : desmonte ? 'Espere o Parafuso terminar.' : policia!.nivel ? 'O Gil não vem com a patrulha atrás de você.' : fase !== 'pilota' && fase !== 'ape' ? 'Espere o Nando levantar pra chamar o Gil.' : fase === 'pilota' && moto.noAr ? 'Pouse primeiro.' : ''),
     filma(v) { filmando = v; document.body.classList.toggle('tira-foto', v); if (v) { giroA = moto.rumo + 0.9; altoF = 1.05; pertoF = 3.8; } else lente.clearViewOffset(); }, gira(dx, dy) { giroA -= dx * 0.008; altoF = limita(altoF + dy * 0.008, 0.25, 3); }, aproxima(f) { pertoF = limita(pertoF * f, 2.1, 8); },
@@ -476,5 +487,5 @@ poeMoto(); requestAnimationFrame(laco);
 /* se o celular tomar a placa de vídeo de volta (muita coisa aberta), o jogo se refaz sozinho */ tela.addEventListener('webglcontextrestored', () => { ceu.poe(hora, molha); ren.shadowMap.needsUpdate = true; });
 /* cada botão faz um clique; os de pilotar não */ addEventListener('click', e => { const b = (e.target as HTMLElement).closest?.('button'); if (b && !b.closest('#botoes') && b.id !== 'atira') som.clique(); }, true); addEventListener('pointerdown', () => som.acorda(), true);
 /* usado só pelos testes automáticos, com `npm run dev` ou ?teste */
-if (import.meta.env.DEV || import.meta.env.MODE === 'teste') Object.assign(window, { jogo: { ligaRelevo, voz, davi: () => davi, cena, moto, entrada, ape, aj, aplica, ctl, muda: ctl.muda.bind(ctl), passo, comeca, boneco, camera, ceu, chuva, mundos, mundo: () => mundo, mapa: () => mapa, poeHora: (h: number, m = 0) => { hora = h; molha = m; ceu.poe(h, m); clima.molhado.value = m; }, vai: reiniciaEm, abreMapa, jogador, escolheModo, ren, som, online, visitas, editor, quadroOnline, abreOnline, m3: () => m3, info: ren.info, cam: lente, trocaMontar, trocaCamera, fase: () => fase, pausa: (v: boolean) => { manual = v; }, memoria: () => [ren.info.memory.geometries, ren.info.memory.textures], prog, pontos, garagem, abreGaragem, abreCelular, poeMoto, celular: () => celular, abaixo: () => pausado, criaAdmin: () => admin ?? criaAdmin(), admin: () => admin, policia: () => policia, historia: () => historia, soltas: () => soltas, crime: () => crime, volante, desmonte: () => desmonte, loja: () => loja, armas, abreLoja, emprestada: () => emprestada, mudaFov, poder: () => poder, filmaMoto, vila: () => vila, desenha: () => garagem.aberta ? garagem.quadro(0, ren, cena.environment) : ren.render(cena, lente) } });
+if (import.meta.env.DEV || import.meta.env.MODE === 'teste') Object.assign(window, { jogo: { FAVELAS, ligaRelevo, voz, davi: () => davi, cena, moto, entrada, ape, aj, aplica, ctl, muda: ctl.muda.bind(ctl), passo, comeca, boneco, camera, ceu, chuva, mundos, mundo: () => mundo, mapa: () => mapa, poeHora: (h: number, m = 0) => { hora = h; molha = m; ceu.poe(h, m); clima.molhado.value = m; }, vai: reiniciaEm, abreMapa, jogador, escolheModo, ren, som, online, visitas, editor, quadroOnline, abreOnline, m3: () => m3, info: ren.info, cam: lente, trocaMontar, trocaCamera, fase: () => fase, pausa: (v: boolean) => { manual = v; }, memoria: () => [ren.info.memory.geometries, ren.info.memory.textures], prog, pontos, garagem, abreGaragem, abreCelular, poeMoto, celular: () => celular, abaixo: () => pausado, criaAdmin: () => admin ?? criaAdmin(), admin: () => admin, policia: () => policia, historia: () => historia, soltas: () => soltas, crime: () => crime, volante, desmonte: () => desmonte, loja: () => loja, armas, abreLoja, emprestada: () => emprestada, mudaFov, poder: () => poder, filmaMoto, vila: () => vila, desenha: () => garagem.aberta ? garagem.quadro(0, ren, cena.environment) : ren.render(cena, lente) } });
 }

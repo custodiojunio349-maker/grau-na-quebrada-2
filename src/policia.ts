@@ -1,4 +1,4 @@
-import { AVENIDA, LINHAS, LINHAS_X, linha, rota } from './mundo/cidade/tracado';
+import { AVENIDA, LINHAS, LINHAS_X, favelaEm, linha, rota, rotaAte } from './mundo/cidade/tracado';
 import { VIDA_VIATURA } from './roubo';
 import { bateNoCarro, type Carro, type Transito } from './mundo/cidade/transito';
 
@@ -62,7 +62,7 @@ export class Policia {
     const p = u.caminho; let falta = L, curva = 99, soma = 0; for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], [bx, bz] = p[i], t = Math.hypot(bx - ax, bz - az); if (t < 0.01) continue; const ux = (bx - ax) / t, uz = (bz - az) / t; soma += t; if (curva > 98 && i < p.length - 1) { const [cx, cz] = p[i + 1], q = Math.hypot(cx - bx, cz - bz) || 1; if ((ux * (cx - bx) + uz * (cz - bz)) / q < 0.7) curva = soma; } if (falta <= t || i === p.length - 1) { const k = Math.min(falta, t), larga = Math.abs(uz) < 0.5 && linha(az) === AVENIDA, o = (larga ? 4.6 : 1.7) + u.desvio; return { x: ax + ux * k - uz * o, z: az + uz * k + ux * o, curva }; } falta -= t; } const f = p[p.length - 1] ?? [u.c.x, u.c.z]; return { x: f[0], z: f[1], curva };
   }
   private dirige(u: Unidade, alvo: { x: number; z: number }, j: Visto | null, vmax: number, dt: number) {
-    const c = u.c, s = Math.sin(c.rumo), q = Math.cos(c.rumo); if ((u.tRota -= dt) <= 0) { u.tRota = 0.4; u.caminho = rota(c.x, c.z, alvo.x, alvo.z); }
+    const c = u.c, s = Math.sin(c.rumo), q = Math.cos(c.rumo); if ((u.tRota -= dt) <= 0) { u.tRota = 0.4; const morro = favelaEm(alvo.x, alvo.z) || favelaEm(c.x, c.z); u.caminho = (morro ? rotaAte : rota)(c.x, c.z, alvo.x, alvo.z); if (morro) u.caminho.pop(); }
     const d = Math.hypot(alvo.x - c.x, alvo.z - c.z), direto = !!j && d < 24; let m = direto ? { x: alvo.x, z: alvo.z, curva: 99 } : this.mira(u, 5 + c.v * 0.5), quer = vmax;
     /* desvia de carro na frente; se não der, segue atrás dele */
     let perto = 99, lado = 0, vo = 0; for (const o of [...this.tr.carros, ...this.soltas]) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z, f = dx * s + dz * q, l = dz * s - dx * q; if (f > 0 && f < 8 + c.v * 0.9 && Math.abs(l) < 2.1 && f < perto) { perto = f; lado = l; vo = o.v * Math.cos(o.rumo - c.rumo); } } /* l positivo = à direita */

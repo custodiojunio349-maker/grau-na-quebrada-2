@@ -3,12 +3,10 @@ import { MOTOS, type NomeMoto } from './config/fisica';
 import { MODELOS, ORDEM, PECAS } from './config/loja';
 import { reais } from './garagem';
 import type { Contador } from './historia';
-import { GENTE, MISSOES } from './missoes';
+import { MISSOES } from './missoes';
 import { ARMAS, FERRAMENTAS, LISTA_A, LISTA_F, type Arma } from './roubo';
 import type { Progresso } from './progresso';
 import { TRABALHOS, type Tipo } from './trabalhos';
-import type { Davi } from './davi';
-import { pagaODavi } from './roubo';
 import type { Vila } from './vila';
 import type { Ajustes } from './ajustes';
 import { ESTACOES, type Estacao } from './som/musica';
@@ -37,7 +35,7 @@ export interface AcoesCel { fecha(): void; /** arma a C4 no chão, onde o Nando 
 
 export class Celular {
   aberto = false; pagina: Pagina = 'inicio'; fotos: string[] = []; private tela = $('#celular'); private corpo = $('#apps'); private vendo = -1; private dica = '';
-  constructor(private p: Progresso, private vila: Vila, private hist: Contador, private davi: Davi, private a: AcoesCel) {
+  constructor(private p: Progresso, private vila: Vila, private hist: Contador, private a: AcoesCel) {
     try { const g = JSON.parse(localStorage.getItem(FOTOS) ?? '[]'); if (Array.isArray(g)) this.fotos = g.filter(f => typeof f === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f)).slice(0, MAX_FOTOS); } catch { /* sem fotos */ }
     this.tela.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-c]'); if (b && !(b as HTMLButtonElement).disabled) this.toque(b.dataset.c!.split(':')); });
     /* na câmera, arrastar o dedo gira em volta da moto */
@@ -57,7 +55,7 @@ export class Celular {
     else if (q === 'foto') { this.vendo = +x; this.dica = ''; this.pinta(); } else if (q === 'apaga') { this.fotos.splice(this.vendo, 1); this.guarda(); this.vendo = -1; this.pinta(); }
   }
   /** trabalho ou missão em andamento */
-  private andamento() { const w = this.vila.trabalho, m = this.hist.m, e = this.davi.pedido; return e ? { app: 'missoes' as Pagina, html: `<div><small>Encomenda do Davi: ${reais(pagaODavi(e.nome))}</small><b>${e.pegou ? 'Leve a ' + MOTOS[e.nome].nome + ' pra ele' : 'Roube a ' + MOTOS[e.nome].nome}</b></div><button class="forte" data-d="gps">Mostrar no GPS</button><button data-d="larga">Cancelar</button>` } : w ? { app: w.tipo as Pagina, html: `<div><small>${w.info.nome}</small><b>${w.pegou ? 'Levar para ' : 'Buscar em '}${seguro(w.alvo.nome)}</b></div><button class="forte" data-t="gps">Mostrar no GPS</button><button data-t="larga">Cancelar</button>` } : m ? { app: 'missoes' as Pagina, html: `<div><small>Missão: ${m.h.nome}</small><b>${m.p.t === 'fala' ? 'Conversa' : m.p.txt}</b></div><button class="forte" data-m="gps">Voltar pra missão</button><button data-m="larga">Cancelar</button>` } : null; }
+  private andamento() { const w = this.vila.trabalho, m = this.hist.m; return w ? { app: w.tipo as Pagina, html: `<div><small>${w.info.nome}</small><b>${w.pegou ? 'Levar para ' : 'Buscar em '}${seguro(w.alvo.nome)}</b></div><button class="forte" data-t="gps">Mostrar no GPS</button><button data-t="larga">Cancelar</button>` } : m ? { app: 'missoes' as Pagina, html: `<div><small>Missão: ${m.h.nome}</small><b>${m.p.t === 'fala' ? 'Conversa' : m.p.txt}</b></div><button class="forte" data-m="gps">Voltar pra missão</button><button data-m="larga">Cancelar</button>` } : null; }
   pinta() {
     const g = this.pagina, app = APPS.find(a => a[0] === g), h = this.a.hora(), an = this.andamento(), c = this.corpo; this.tela.dataset.p = g; this.tela.style.setProperty('--c', app?.[2] ?? '#ff7a2f');
     $('#tituloC').textContent = app ? app[1] : `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`; $('#climaC').textContent = app ? '' : this.a.chove() ? 'Chovendo' : h > 5.5 && h < 18 ? 'Tempo bom' : 'Noite aberta'; $('#inicioC').classList.toggle('some', !app); $('#dinheiroC').textContent = reais(this.p.d.dinheiro);
@@ -68,7 +66,7 @@ export class Celular {
     const d = this.p.d;
     if (g === 'inicio') return `<div class="icones">${APPS.map(([k, n, cor, path]) => `<button data-c="app:${k}" style="--c:${cor}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${k === 'missoes' && d.missoes < MISSOES.length && !ocupado ? '<u>1</u>' : ''}</i><span>${n}</span></button>`).join('')}</div>`;
     if (g === 'entrega' || g === 'frete' || g === 'encomenda') return ocupado === g ? this.vila.detalhe() : this.vila.cartao(g);
-    if (g === 'missoes') return ocupado === g ? '' : `<div class="cartoes">${this.hist.cartoes()}<div class="app missao" style="--c:${GENTE.davi.cor}"><img src="${this.hist.foto('davi')}" alt=""><small>Davi</small><b>Moto por encomenda</b><p>Ele escolhe uma moto na rua, você rouba e leva até ele.</p><strong>20% do valor da moto</strong><button data-d="vai" class="forte">Ir até o Davi</button></div></div>`;
+    if (g === 'missoes') return ocupado === g ? '' : `<div class="cartoes">${this.hist.cartoes()}</div>`;
     if (g === 'banco') { const e = d.extrato; return `<div class="saldo"><small>Saldo</small><b>${reais(d.dinheiro)}</b></div>${d.sujo || d.lavando ? `<ul><li><span>Dinheiro sujo<small>${d.lavando ? `${reais(d.lavando.valor)} na lavanderia` : 'Lave com a Dona Clara, na Favela da Espuma'}</small></span><b class="saiu">${reais(d.sujo)}</b></li></ul>` : ''}<h3>Últimos movimentos</h3>${e.length ? `<ul>${e.map(m => `<li><span>${seguro(m.t)}</span><b class="${m.v < 0 ? 'saiu' : ''}">${m.v < 0 ? '- ' : '+ '}${reais(Math.abs(m.v))}</b></li>`).join('')}</ul>` : '<p>Nada por aqui ainda. Faça um trabalho e o dinheiro aparece nesta lista.</p>'}`; }
     if (g === 'guincho') { const nao = this.a.guinchoNao(), em = this.a.montada(), pobre = d.dinheiro < PRECO_GUINCHO; return `<p>${nao || `O Gil leva qualquer moto sua até onde você está por ${reais(PRECO_GUINCHO)}.`}</p><ul>${ORDEM.filter(n => this.p.tem(n)).map(n => { const m = d.motos[n]!, cor = m.pecas.tinta ?? PECAS[0].itens[m.pecas.cor]?.cor ?? MODELOS[n].cor; return `<li><i style="background:#${cor.toString(16).padStart(6, '0')}"></i><span>${MOTOS[n].nome}<small>Tanque ${Math.round(m.tanque * 100)}%</small></span><button class="forte" data-c="guincho:${n}" ${nao || em === n || pobre ? 'disabled' : ''}>${em === n ? 'Você está nela' : pobre ? 'Falta dinheiro' : 'Trazer aqui'}</button></li>`; }).join('')}</ul>`; }
     if (g === 'mochila') { const nao = this.a.c4Nao(), f = LISTA_F.filter(k => d.mochila[k]), a = LISTA_A.filter(k => d.armas[k] !== undefined); const fc = faccao(d.faccao); return `${fc ? `<p>Você é d${fc.nome.replace(/^O/, 'o')}. ${fc.vantagem}</p>` : '<p>Você ainda não tem facção. Fale com o chefe de uma das quatro favelas pra entrar.</p>'}${f.length || a.length ? '' : '<p>Mochila vazia. O Tico vende ferramentas na Favela da Pipa e o Coruja vende armas na Favela da Lua. Os dois estão no mapa.</p>'}<ul>${f.map(k => `<li><span>${FERRAMENTAS[k].nome}${FERRAMENTAS[k].maximo > 1 ? `<small>${d.mochila[k]} na mochila</small>` : ''}</span>${k === 'c4' || k === 'super' ? `<button class="forte" data-c="c4:${k}" ${nao ? 'disabled' : ''}>${nao || 'Armar aqui'}</button>` : ''}</li>`).join('')}${a.map(k => `<li><span>${ARMAS[k].nome}<small>${d.armas[k]} balas</small></span><button class="forte" data-c="arma:${k}">${d.arma === k ? 'Guardar' : 'Pôr na mão'}</button></li>`).join('')}</ul>${a.length ? '<p>Pra atirar, desça da moto.</p>' : ''}`; }

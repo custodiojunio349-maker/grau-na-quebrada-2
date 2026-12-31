@@ -33,6 +33,8 @@ export class Visitas {
     const q = performance.now() - ATRASO, r = b.rastro; let i = r.length - 1; while (i > 0 && r[i].t > q) i--; const A = r[i], B = r[i + 1]; if (!B) return A.c; if (A.c.modo !== B.c.modo || Math.hypot(A.c.x - B.c.x, A.c.z - B.c.z) > 25) return q < B.t ? A.c : B.c;
     const k = Math.max(0, Math.min(1, (q - A.t) / Math.max(1, B.t - A.t))), m = (n: 'x' | 'y' | 'z' | 'ang' | 'inclina' | 'alto' | 'v' | 'guidao') => A.c[n] + (B.c[n] - A.c[n]) * k; return { modo: B.c.modo, x: m('x'), y: m('y'), z: m('z'), rumo: A.c.rumo + volta(B.c.rumo - A.c.rumo) * k, ang: m('ang'), inclina: m('inclina'), alto: m('alto'), v: m('v'), guidao: m('guidao') };
   }
+  /** onde cada visita pisa, pra sombra no chão */
+  chaoDeles(f: (x: number, y: number, z: number, rumo: number, naMoto: boolean) => void) { const p = new THREE.Vector3(); for (const b of this.l.values()) { const moto = !!b.m && b.m.root.visible, r = moto ? b.m!.root : b.j.root; if (r.visible && r.parent) f(r.getWorldPosition(p).x, p.y, p.z, r.rotation.y, moto); } }
   quadro(dt: number, longe: Longe | null, x: number, z: number) {
     this.carros = []; let fez = false;
     for (const b of this.l.values()) {

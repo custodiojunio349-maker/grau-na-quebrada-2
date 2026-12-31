@@ -1,6 +1,7 @@
 import { naTela } from '../longe';
 import * as THREE from 'three';
-import { Batch, V, luz } from '../../modelos/geometria';
+import { Contatos } from '../../modelos/contato';
+import { Batch, V } from '../../modelos/geometria';
 import { TORCIDA, makePerson, pose } from '../../modelos/pessoa';
 import type { Pessoa } from './transito';
 
@@ -13,17 +14,17 @@ function corpo(i: number) {
   const g = b.build(new THREE.MeshBasicMaterial()).geometry; g.setAttribute('mem', new THREE.Float32BufferAttribute(mem, 4)); return g;
 }
 export class DesenhoDaGente {
-  private m: THREE.InstancedMesh[]; private a: THREE.InstancedBufferAttribute[]; private sombra: THREE.InstancedMesh;
+  private m: THREE.InstancedMesh[]; private a: THREE.InstancedBufferAttribute[]; private sombra: Contatos;
   constructor(alvo: THREE.Object3D, private altura: (x: number, z: number) => number) {
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
     mat.onBeforeCompile = s => { s.vertexShader = `attribute vec4 mem;attribute vec2 passo;
       vec3 gx(vec3 p,float y,float a){float c=cos(a),s=sin(a);p.y-=y;return vec3(p.x,p.y*c-p.z*s+y,p.y*s+p.z*c);}
       vec3 anda(vec3 p,bool n){if(mem.w<.5)return p;float f=passo.x+mem.z,g=sin(f)*passo.y,o=n?0.:1.;if(mem.w>3.5)p=gx(p,mem.y*o,-.35*passo.y-.25*max(0.,-g));if(mem.w>1.5&&mem.w<2.5)p=gx(p,mem.y*o,max(0.,cos(f))*.95*passo.y);return gx(p,mem.x*o,-g*(mem.w>2.5?.42:.5));}\n` + s.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal=anda(normal,true);').replace('#include <begin_vertex>', 'vec3 transformed=anda(position,false);transformed.y+=abs(cos(passo.x))*.03*passo.y;'); };
     this.m = TORCIDA.map((_, i) => { const im = new THREE.InstancedMesh(corpo(i), mat, MAX); im.frustumCulled = false; alvo.add(im); return im; }); this.a = this.m.map(im => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 2), 2); a.setUsage(THREE.DynamicDrawUsage); im.geometry.setAttribute('passo', a); return a; });
-    const c = new THREE.PlaneGeometry(1.1, 1.1); c.rotateX(-Math.PI / 2); this.sombra = new THREE.InstancedMesh(c, new THREE.MeshBasicMaterial({ map: luz, color: 0, transparent: true, opacity: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), MAX * TORCIDA.length); this.sombra.frustumCulled = false; alvo.add(this.sombra);
+    this.sombra = new Contatos(MAX * TORCIDA.length); alvo.add(this.sombra.malha);
   }
   quadro(gente: Pessoa[], ox: number, oz: number) {
-    const n = this.m.map(() => 0); let k = 0; for (const p of gente) { const x = p.x + p.ox, z = p.z + p.oz; if (Math.hypot(x - ox, z - oz) > 130 || !naTela(x, z)) continue; const r = p.roupa % this.m.length, i = n[r]; if (i >= MAX) continue; n[r]++; const y = this.altura(x, z); M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, p.rumo), U); this.m[r].setMatrixAt(i, M); this.a[r].setXY(i, p.fase, p.anda); this.sombra.setMatrixAt(k++, M.makeTranslation(x, y + .03, z)); }
-    this.m.forEach((im, i) => { im.count = n[i]; im.instanceMatrix.needsUpdate = true; this.a[i].needsUpdate = true; }); this.sombra.count = k; this.sombra.instanceMatrix.needsUpdate = true;
+    const n = this.m.map(() => 0); this.sombra.comeca(); for (const p of gente) { const x = p.x + p.ox, z = p.z + p.oz; if (Math.hypot(x - ox, z - oz) > 130 || !naTela(x, z)) continue; const r = p.roupa % this.m.length, i = n[r]; if (i >= MAX) continue; n[r]++; const y = this.altura(x, z); M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, p.rumo), U); this.m[r].setMatrixAt(i, M); this.a[r].setXY(i, p.fase, p.anda); this.sombra.poe('pe', x, y, z, p.rumo); }
+    this.m.forEach((im, i) => { im.count = n[i]; im.instanceMatrix.needsUpdate = true; this.a[i].needsUpdate = true; }); this.sombra.pronto();
   }
 }

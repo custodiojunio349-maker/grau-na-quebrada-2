@@ -4,12 +4,12 @@ import { describe, expect, test } from 'vitest';
 import { MODELOS, ORDEM } from '../src/config/loja';
 import { chaveVoz, todasAsFalas } from '../src/falas';
 import { passada } from '../src/modelos/passada';
-import { LUGARES, foraDaRua } from '../src/mundo/cidade/tracado';
+import { BECO_DAVI, LUGARES, foraDaRua, rotaAte } from '../src/mundo/cidade/tracado';
 import { pagaDesmanche, pagaNoTico, pagaODavi, valor } from '../src/roubo';
 
 describe('Davi', () => {
   test('paga 20% do que a moto vale', () => { for (const n of ORDEM) { expect(pagaODavi(n)).toBe(Math.round(Math.max(1500, MODELOS[n].preco) * .2)); expect(valor(n)).toBeGreaterThanOrEqual(1500); expect(pagaODavi(n)).toBeLessThan(pagaNoTico(n)); expect(pagaNoTico(n)).toBeLessThan(pagaDesmanche(n)); } });
-  test('o ponto dele fica na calçada, longe dos outros lugares', () => { const d = LUGARES.find(l => l.nome === 'Ponto do Davi')!; expect(foraDaRua(d.x, d.z)).toBeLessThan(0.5); for (const l of LUGARES) if (l !== d) expect(Math.hypot(l.x - d.x, l.z - d.z)).toBeGreaterThan(25); });
+  test('o ponto dele fica no fundo do beco, longe da rua e dos outros lugares', () => { const d = LUGARES.find(l => l.nome === 'Ponto do Davi')!; expect(foraDaRua(d.x, d.z)).toBeGreaterThan(15); expect(d.x).toBeGreaterThan(BECO_DAVI.xq); expect(d.x).toBeLessThan(BECO_DAVI.xf); const c = rotaAte(-160, 3, d.x, d.z); expect(c[c.length - 1]).toEqual([d.x, d.z]); for (const l of LUGARES) if (l !== d) expect(Math.hypot(l.x - d.x, l.z - d.z)).toBeGreaterThan(25); });
 });
 describe('vozes', () => {
   test('toda fala tem a gravação dela, e não sobra nenhuma', () => {

@@ -4,7 +4,7 @@ import type { Mapa } from './mapa';
 import { GENTE, MISSOES, Missao, type Info, type Quem } from './missoes';
 import { makePerson, poseWalk, NANDO, type Pessoa, type Roupa } from './modelos/pessoa';
 import { fotografa } from './modelos/retrato';
-import { altura } from './mundo/cidade/tracado';
+import { BECO_DAVI, FAVELAS, altura } from './mundo/cidade/tracado';
 import type { Progresso } from './progresso';
 import { tentaDeNovo } from './falas';
 import type { Voz } from './som/voz';
@@ -18,7 +18,9 @@ const ROUPA: Record<Quem, Roupa> = {
   parafuso: { blusa: 0x33424f, manga: 0xb98260, calca: 0x33424f, tenis: 0x1d1a18, pele: 0xb98260, cabelo: 0x6d3d2a, bone: 0xb7352e, rosto: { barba: 0x6d3d2a, avental: 0x5c4a36 } }, clara: { blusa: 0xf4f4f2, manga: 0x7a5236, calca: 0x5fb6dd, tenis: 0xf4f4f2, pele: 0x7a5236, cabelo: 0xd9d6cf, rosto: { cabelo: 'coque', avental: 0x5fb6dd, brinco: true, ruga: true } },
   davi: { blusa: 0x7a1f3a, manga: 0x7a1f3a, calca: 0x2b2f38, tenis: 0xf4f4f2, pele: 0x8a5a3c, cabelo: 0x15110f, bone: 0x1d2026, rosto: { bigode: 0x15110f, brinco: true } },
 };
-const ONDE: Partial<Record<Quem, [number, number, number]>> = { gil: [126, -9.4, 0], bia: [-55, -232.9, Math.PI], cida: [-46, 9.6, Math.PI], raimundo: [44.5, 234.8, 0], tico: [-120, 124.3, Math.PI], coruja: [120, 204.3, Math.PI], parafuso: [195.8, 121.6, 1.9], clara: [-200, 204.3, Math.PI], davi: [73.6, -40, Math.PI / 2] };
+/** o chefe fica atrás da barraca, no largo da favela dele */
+function chefe(k: number): [number, number, number] { return [FAVELAS[k].cx, FAVELAS[k].cz + 4.3, Math.PI]; }
+export const ONDE: Partial<Record<Quem, [number, number, number]>> = { gil: [126, -9.4, 0], bia: [-55, -232.9, Math.PI], cida: [-46, 9.6, Math.PI], raimundo: [44.5, 234.8, 0], tico: chefe(0), coruja: chefe(1), parafuso: [FAVELAS[2].cx - 4.2, FAVELAS[2].cz + 1.6, 1.9], clara: chefe(3), davi: [BECO_DAVI.xf - 1.3, BECO_DAVI.z, -Math.PI / 2] };
 
 /** Missões na tela: gente parada na rua, círculo, conversa, faixa do objetivo e prêmio. */
 export class Contador {

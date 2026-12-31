@@ -1,6 +1,6 @@
 import type { NomeMoto } from './config/fisica';
 import { MODELOS, ORDEM } from './config/loja';
-import { BANCO, CAIXINHAS, COFRES, DIVISA, LINHAS, LINHAS_X, LUGARES, MEIO_X, MEIO_Z, N, NX, linhaX, temCruza, temSobe } from './mundo/cidade/tracado';
+import { BANCO, BOCAS, CAIXINHAS, COFRES, DIVISA, LINHAS, LINHAS_X, LUGARES, MEIO_X, MEIO_Z, N, NX, linhaX, temCruza, temSobe } from './mundo/cidade/tracado';
 
 /** Regras do roubo de motos, das ferramentas e das armas. Só contas e preços: quem desenha é crime.ts e armas.ts. */
 export type Ferramenta = 'micha' | 'alicate' | 'bloqueador' | 'c4' | 'super';
@@ -64,7 +64,7 @@ export function sorteiaModelo(rnd: () => number): NomeMoto { const k = rnd(), t 
 export function sorteiaVaga(rnd: () => number, gente: boolean, livre: (x: number, z: number) => boolean, outras: { x: number; z: number }[], longe: { x: number; z: number; d: number } | null): Vaga | null {
   for (let k = 0; k < 80; k++) {
     const sobe = rnd() < .5, i0 = longe ? Math.max(0, Math.min(NX - 7, linhaX(longe.x) - 3)) : 0, col = i0 + Math.floor(rnd() * (sobe ? 7 : DIVISA)), fil = Math.floor(rnd() * (sobe ? N - 1 : N)); if (!(sobe ? temSobe(col, fil) : temCruza(col, fil))) continue; const l = sobe ? col : fil, lado = l === 0 ? 1 : l === (sobe ? NX : N) - 1 ? -1 : rnd() < .5 ? 1 : -1, p = (sobe ? LINHAS[fil] : LINHAS_X[col]) + 18 + rnd() * 44, c = (sobe ? LINHAS_X : LINHAS)[l] + lado * ((sobe ? MEIO_X : MEIO_Z)[l] + .55), x = sobe ? c : p, z = sobe ? p : c, rumo = sobe ? (lado > 0 ? Math.PI : 0) : lado > 0 ? Math.PI / 2 : -Math.PI / 2;
-    if (longe && Math.hypot(x - longe.x, z - longe.z) < longe.d || LUGARES.some(o => Math.hypot(o.x - x, o.z - z) < 13) || FRENTES.some(o => Math.hypot(o.x - x, o.z - z) < 7) || outras.some(o => Math.hypot(o.x - x, o.z - z) < 38)) continue;
+    if (longe && Math.hypot(x - longe.x, z - longe.z) < longe.d || LUGARES.some(o => Math.hypot(o.x - x, o.z - z) < 13) || BOCAS.some(o => Math.hypot(o.x - x, o.z - z) < 9) || FRENTES.some(o => Math.hypot(o.x - x, o.z - z) < 7) || outras.some(o => Math.hypot(o.x - x, o.z - z) < 38)) continue;
     if ([-1, -.5, 0, .5, 1].some(d => !livre(x + Math.sin(rumo) * d, z + Math.cos(rumo) * d))) continue; return { nome: sorteiaModelo(rnd), x, z, rumo, gente, galpao: false };
   } return null;
 }

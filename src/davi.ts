@@ -8,13 +8,11 @@ import { reais } from './garagem';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 export const CASA_DO_DAVI = LUGARES.find(l => l.nome === 'Ponto do Davi')!;
-interface Cb { vagas(): DaRua[]; /** moto roubada em que você está montado */ levando(): NomeMoto | null; aviso(a: string, b: string, dura?: number): void; /** essa moto roubada ainda está com você ou parada em algum canto */ existe(n: NomeMoto): boolean; /** larga trabalho e missão: uma coisa de cada vez */ largaOutros(): void; fechaCelular(): void }
+interface Cb { vagas(): DaRua[]; /** moto roubada em que você está montado */ levando(): NomeMoto | null; aviso(a: string, b: string, dura?: number): void; /** essa moto roubada ainda está com você ou parada em algum canto */ existe(n: NomeMoto): boolean; /** larga trabalho e missão: uma coisa de cada vez */ largaOutros(): void; }
 /** Encomendas do Davi: ele escolhe uma moto parada na rua, marca no GPS e paga 20% do que ela vale. */
 export class Davi {
   oferta: DaRua | null = null; pedido: { v: DaRua; nome: NomeMoto; pegou: boolean } | null = null; private faixa = $('#pedido'); private antes = '';
-  constructor(private p: Progresso, private mapa: Mapa, private cb: Cb, private rnd: () => number = Math.random) {
-    $('#apps').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-d]'); if (!b) return; this.cb.fechaCelular(); if (b.dataset.d === 'larga') { this.larga(); this.cb.aviso('', 'Encomenda cancelada', 1.8); } else if (this.pedido) this.guia(); else this.mapa.marca(CASA_DO_DAVI); });
-  }
+  constructor(private p: Progresso, private mapa: Mapa, private cb: Cb, private rnd: () => number = Math.random) {}
   /** escolhe a próxima moto: sem gente em cima e, se der, uma que você já consegue abrir */
   sorteia() {
     const m = { ...this.p.d.mochila, micha: 1 }, todas = this.cb.vagas().filter(v => v.estado === 'quieta' && !v.gente && !v.galpao), novas = todas.filter(v => v !== this.oferta), abre = novas.filter(v => !falta(v.nome, m)), l = abre.length ? abre : novas.length ? novas : todas;
