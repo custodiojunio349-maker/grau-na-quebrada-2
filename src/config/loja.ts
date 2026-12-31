@@ -4,22 +4,22 @@ import type { Visual } from '../modelos/pecas';
 /** Preços e peças. Para mudar o jogo inteiro de preço, mexa só neste arquivo. */
 export const MODELOS: Record<NomeMoto, { preco: number; frase: string; cor: number; fator: number; tanque: number }> = {
   /* fator multiplica o preço das peças; tanque = preço de encher */
-  sabia: { preco: 0, frase: 'Pequena e econômica. A primeira do Nando.', cor: 0x1f5fa8, fator: .6, tanque: 24 },
+  sabia: { preco: 0, frase: 'Pequena e econômica. A primeira do Nando.', cor: 0x1b5fae, fator: .6, tanque: 24 },
   pardal: { preco: 2000, frase: 'A popular de todo bairro. Levinha, sobe fácil.', cor: 0xd01a2a, fator: .5, tanque: 20 },
-  curio: { preco: 3500, frase: 'A de trabalhar e de passear. Vai bem em tudo.', cor: 0x9c1420, fator: .7, tanque: 26 },
-  azulao: { preco: 4500, frase: 'A 160 nova, com rede elástica no bagageiro.', cor: 0x1a2fb4, fator: .8, tanque: 26 },
-  carcara: { preco: 6000, frase: 'Trilha leve, sobe e desce guia sem sofrer.', cor: 0xd8401a, fator: 1, tanque: 30 },
-  siriema: { preco: 8500, frase: 'Alta e com bico. Não liga pra buraco.', cor: 0xd3141c, fator: 1.1, tanque: 32 },
-  jaburu: { preco: 11000, frase: 'Malas de alumínio e estepe: pronta pra viagem.', cor: 0xc81428, fator: 1.1, tanque: 34 },
+  curio: { preco: 3500, frase: 'A de trabalhar e de passear. Vai bem em tudo.', cor: 0xb3121f, fator: .7, tanque: 26 },
+  azulao: { preco: 4500, frase: 'A 160 nova, com rede elástica no bagageiro.', cor: 0x1b36c4, fator: .8, tanque: 26 },
+  carcara: { preco: 6000, frase: 'Trilha leve, sobe e desce guia sem sofrer.', cor: 0xe0481a, fator: 1, tanque: 30 },
+  siriema: { preco: 8500, frase: 'Alta e com bico. Não liga pra buraco.', cor: 0xcf141e, fator: 1.1, tanque: 32 },
+  jaburu: { preco: 11000, frase: 'Malas de alumínio e estepe: pronta pra viagem.', cor: 0xc21326, fator: 1.1, tanque: 34 },
   tucano: { preco: 15000, frase: 'Muita força embaixo. A mais fácil de levantar.', cor: 0xf2b21c, fator: 1.3, tanque: 36 },
-  garca: { preco: 18500, frase: 'Um cilindro só, enorme. Escape duplo e baú.', cor: 0xf0f0ee, fator: 1.4, tanque: 40 },
-  cardeal: { preco: 23000, frase: 'Três cilindros e bolha alta. Estrada é com ela.', cor: 0xcc1420, fator: 1.5, tanque: 46 },
-  harpia: { preco: 27000, frase: 'Quatro cilindros à mostra. Rápida e mansa.', cor: 0x1f7a4d, fator: 1.6, tanque: 48 },
-  albatroz: { preco: 31000, frase: 'Dois faróis redondos e motor de três cilindros.', cor: 0xf4f4f2, fator: 1.7, tanque: 52 },
-  guara: { preco: 36000, frase: 'Gigante com três baús. Pesada, mas empina.', cor: 0xc8141e, fator: 1.8, tanque: 56 },
-  condor: { preco: 41000, frase: 'Um cilindro pra cada lado. Força de trator.', cor: 0xd01c1c, fator: 2, tanque: 60 },
-  arara: { preco: 45000, frase: 'Motor V4, rodas douradas. Viaja a 270.', cor: 0x7fb2cc, fator: 2.1, tanque: 60 },
-  gaviao: { preco: 50000, frase: 'A mais cara da vila. Passa de 280 km/h.', cor: 0xf4f4f2, fator: 2.2, tanque: 60 },
+  garca: { preco: 18500, frase: 'Um cilindro só, enorme. Escape duplo e baú.', cor: 0xf1f1ef, fator: 1.4, tanque: 40 },
+  cardeal: { preco: 23000, frase: 'Três cilindros e bolha alta. Estrada é com ela.', cor: 0xc4121f, fator: 1.5, tanque: 46 },
+  harpia: { preco: 27000, frase: 'Quatro cilindros à mostra. Rápida e mansa.', cor: 0x15834c, fator: 1.6, tanque: 48 },
+  albatroz: { preco: 31000, frase: 'Dois faróis redondos e motor de três cilindros.', cor: 0xf2f2f0, fator: 1.7, tanque: 52 },
+  guara: { preco: 36000, frase: 'Gigante com três baús. Pesada, mas empina.', cor: 0xc8131d, fator: 1.8, tanque: 56 },
+  condor: { preco: 41000, frase: 'Um cilindro pra cada lado. Força de trator.', cor: 0xc91a1f, fator: 2, tanque: 60 },
+  arara: { preco: 45000, frase: 'Motor V4, rodas douradas. Viaja a 270.', cor: 0x7fb6d2, fator: 2.1, tanque: 60 },
+  gaviao: { preco: 50000, frase: 'A mais cara da vila. Passa de 280 km/h.', cor: 0xf3f3f2, fator: 2.2, tanque: 60 },
 };
 export const ORDEM = Object.keys(MODELOS) as NomeMoto[];
 

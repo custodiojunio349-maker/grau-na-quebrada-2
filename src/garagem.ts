@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MOTOS, type NomeMoto } from './config/fisica';
 import { MODELOS, ORDEM, ORIGINAL, PECAS, ficha, precoPeca, type Categoria, type Pecas } from './config/loja';
 import { descarta, fazMoto } from './modelos/garagem3d';
+import { carregaMoto, temMoto } from './modelos/arquivos';
 import { Batch, bxg, cyl, mtx, pintura, textura } from './modelos/geometria';
 import type { Moto3D } from './modelos/moto3d';
 import type { Progresso } from './progresso';
@@ -32,7 +33,7 @@ export class Garagem {
   abre(abas: Aba[], podeTestar: boolean, atual: NomeMoto) { this.aberta = true; this.usou = false; this.abas = abas; this.aba = abas[0]; this.podeTestar = podeTestar; this.escolhe(this.aba === 'motos' ? atual : this.p.d.moto); this.tela.classList.remove('some'); document.body.classList.add('na-garagem'); this.pinta(); $('#opcoesG [aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }); $('#saiGaragem').focus({ preventScroll: true }); }
   fecha() { if (!this.aberta) return; this.aberta = false; this.tela.classList.add('some'); document.body.classList.remove('na-garagem'); if (this.moto) { this.cena.remove(this.moto.root); descarta(this.moto); this.moto = null; this.feita = ''; } this.cb.fechou(this.usou); }
   private escolhe(n: NomeMoto) { this.olha = n; this.prova = { ...(this.p.d.motos[n]?.pecas ?? ORIGINAL) }; this.monta(); }
-  private monta() { const k = this.olha + JSON.stringify(this.prova); if (k === this.feita) return; if (this.moto) { this.cena.remove(this.moto.root); descarta(this.moto); } this.feita = k; this.moto = fazMoto(this.olha, this.prova); this.moto.dobra(0); this.moto.root.position.y = 0.05; this.moto.fr.rotation.y = 0.22; this.cena.add(this.moto.root); }
+  private monta() { const k = this.olha + JSON.stringify(this.prova); if (k === this.feita) return; const n = this.olha; if (!temMoto(n)) { /* ainda baixando: mostra assim que chegar */ carregaMoto(n).then(() => { if (this.aberta && this.olha === n) this.monta(); }, () => {}); return; } if (this.moto) { this.cena.remove(this.moto.root); descarta(this.moto); } this.feita = k; this.moto = fazMoto(this.olha, this.prova); this.moto.dobra(0); this.moto.root.position.y = 0.05; this.moto.fr.rotation.y = 0.22; this.cena.add(this.moto.root); }
   private clique(b: HTMLElement | null) {
     if (!b || !this.aberta) return; const [q, a, i] = b.dataset.g!.split(':'), n = this.olha, p = this.p;
     if (q === 'sai') { this.fecha(); return; } if (q === 'aba') { this.aba = a as Aba; this.escolhe(this.aba === 'oficina' ? p.d.moto : this.olha); } else if (q === 'moto') this.escolhe(a as NomeMoto); else if (q === 'peca') { this.prova[a as Categoria] = +i; if (a === 'cor') delete this.prova.tinta, delete this.prova.brilho; if (a === 'aro') delete this.prova.tintaAro; this.monta(); }

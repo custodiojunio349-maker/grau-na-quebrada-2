@@ -3,3 +3,4 @@ dist
 dist-*
 entrega
 *.zip
+__pycache__

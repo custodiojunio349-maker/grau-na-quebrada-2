@@ -1,6 +1,6 @@
 # Grau na Quebrada 2
 
-Jogo 3D de moto feito com Three.js, TypeScript e Vite. Modelos, texturas e sons são criados por código, menos o ronco das motos de 4 cilindros (Harpia, Gavião, Cardeal, Albatroz e Arara), que é gravado.
+Jogo 3D de moto feito com Three.js, TypeScript e Vite. As motos foram modeladas no Blender; os outros modelos, texturas e sons são criados por código, menos o ronco das motos de 4 cilindros (Harpia, Gavião, Cardeal, Albatroz e Arara), que é gravado.
 
 ## Rodar no seu computador
 1. Instale o Node.js (versão LTS) pelo site nodejs.org.
@@ -37,7 +37,8 @@ Outros comandos: `npm test` confere a física, o trânsito, o GPS, as motos, o d
 - `src/online.ts` e `src/visitas.ts`: o jogo online. O primeiro entra na sala e conta pros outros onde você está; o segundo desenha os outros jogadores, com nome e frase. A sala é do claude.ai: só entra quem tem conta e foi convidado pelo dono. No `npm run dev` dá pra testar abrindo o jogo em duas abas do mesmo navegador (deixe as duas janelas lado a lado).
 - `src/tela.ts`: o que aparece na tela durante o jogo. `LIMPA` é a lista do que a tela limpa esconde. Em Ajustes, "Mexer na tela" deixa arrastar, mudar o tamanho e esconder cada botão, e o aparelho lembra.
 - Pra deixar a curva mais fechada ou mais aberta, mude `curva.forca` em `src/config/fisica.ts`; `curva.alinha` é a ajuda que endireita a moto na rua.
-- `src/modelos/`: desenho das motos fictícias. `rua.ts` tem a Sabiá 125 e a Harpia 650, `moto3d.ts` a Carcará 250 e a Tucano 450, `esportiva.ts` a Gavião 1000, `frota.ts` as outras onze (cada uma tem uma linha de ficha no começo do arquivo), `pecas.ts` escapamentos e retrovisores, `carga.ts` as cargas dos trabalhos.
+- `ferramentas/motos/`: o desenho das 16 motos, feito no Blender. `motos.py` tem a receita de cada moto (medidas, cores, carenagem), `pecas.py` as peças que se repetem (rodas, motor, garfo, escapamento) e `base.py` as ferramentas de modelar. Mudou algo? Instale o Python e rode `pip install bpy meshoptimizer pillow`; depois, dentro da pasta, `python monta.py exporta sabia` refaz uma moto e `python monta.py exporta junta` grava tudo em `public/assets/motos`. Na primeira vez, rode `python monta.py exporta` sem nome, pra fazer todas. As motos têm o jeito das de verdade, mas nome e logotipo são inventados.
+- `src/modelos/arquivos.ts` baixa e abre as motos; `garagem3d.ts` monta cada uma com a cor e as peças da oficina; `lista.ts` é gerado pelo Blender, não mexa à mão. `carga.ts` são as cargas dos trabalhos. `src/inicio.ts` liga o jogo assim que a sua moto termina de baixar.
 - `src/som/motor.ts`: todos os sons (motores, carro, passos, tiros, explosão, sirene, trovão, bichos). O ronco das outras motos é criado por código.
 - `src/som/musica.ts`: a rádio. No começo ficam as 3 estações e as 9 faixas, com nome, velocidade e tom; embaixo, as regras que compõem cada música e os instrumentos.
 - `src/aula.ts`: a aula da primeira vez. Cada lição é uma linha.

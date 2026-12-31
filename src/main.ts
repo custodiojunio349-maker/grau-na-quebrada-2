@@ -5,6 +5,7 @@ import { AFUNDA_D, AFUNDA_T, Moto, type Chao } from './fisica/moto';
 import { V, limita, mistura } from './modelos/geometria';
 import { WB } from './modelos/moto3d';
 import { descarta, fazMoto } from './modelos/garagem3d';
+import { carregaTodas, faltaMoto } from './modelos/arquivos';
 import { fazCarga } from './modelos/carga';
 import { Progresso } from './progresso';
 import { Pontos } from './pontos';
@@ -47,6 +48,9 @@ import { FRASES, NO_SITE, Online, chuvaDeTodos, horaDeTodos, type Ficha3 } from 
 import { Visitas } from './visitas';
 import { EditorDaTela, modeloDe } from './tela';
 import { FOV, OPCOES, QUALIDADE, SENSIBILIDADE, VOLUME, VOLUME_MUSICA, carrega, guarda } from './ajustes';
+
+/** Liga o jogo inteiro. Só é chamada depois que a sua moto terminou de baixar (veja inicio.ts). */
+export function liga() {
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const RAD = Math.PI / 180, suaviza = (k: number, dt: number) => 1 - Math.exp(-k * dt), volta = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -379,8 +383,10 @@ const chaoDaCidade = (x: number, z: number) => mundos.cidade!.chao.altura(x, z);
 function escolheModo() { abreAjustes(false); aula.some(); void online.sai(); visitas.limpa(mundos.cidade?.longe ?? null); if (mapa) mapa.amigos = []; relampago = trovoada = 0; if (mundo.id === 'cidade') prog.grava(); vila?.larga(); historia?.larga(); davi?.larga(); policia?.solta(jogador()); crime?.para(); armas.segura = false; if (desmonte?.m) { cena.remove(desmonte.m.root); descarta(desmonte.m); } desmonte = null; volante.sai(); volante.carros = []; if (mundos.cidade) mundos.cidade.avulsos = []; if (emprestada?.roubada) { emprestada = null; tiraSoltas(s => s.minha); } som.sirene(0); vaiPara('inicio'); monta(); fimManobra(); aviso(); reiniciaMoto(); som.pausa(true); $('#hud').classList.add('some'); elI.classList.remove('some'); poeMoto(); pintaOnline(); }
 function reiniciaMoto() { const p = mundo.inicio; moto.posiciona(p.x, p.z, p.rumo); m3.root.rotation.set(0, p.rumo, 0); }
 async function comeca(modo: Modo = 'pista') {
-  if (montando) return; montando = true; som.inicia(); const novo = modo === 'cidade' && !mundos.cidade;
-  if (novo) { elI.classList.add('monta'); try { mundos.cidade = await criaCidade(k => { ($('#barra i') as HTMLElement).style.transform = `scaleX(${k})`; }); mapa = new Mapa(mundos.cidade.raiz, (a, b) => aviso(a, b), () => abreMapa(false)); vila = new Vila(mundos.cidade.raiz, prog, mapa, (x, z) => !mundos.cidade!.empurra(x, z, 1), { aviso, moeda: e => som.moeda(e), carga: poeCarga, garagem: a => abreGaragem(a), loja: abreLoja, fechaCelular: () => abreCelular(false), largaMissao: () => { historia?.larga(); davi?.larga(); } });
+  if (montando) return; montando = true; som.inicia(); const barra = (k: number) => { ($('#barra i') as HTMLElement).style.transform = `scaleX(${k})`; }, txt = $('#carrega span'), cidadeTxt = txt.textContent!;
+  if (faltaMoto()) { elI.classList.add('monta'); txt.textContent = 'Carregando as motos…'; try { await carregaTodas(barra); } catch { montando = false; aviso('A internet falhou', 'Confira a conexão e toque de novo', 4); return; } finally { elI.classList.remove('monta'); txt.textContent = cidadeTxt; barra(0); } }
+  const novo = modo === 'cidade' && !mundos.cidade;
+  if (novo) { elI.classList.add('monta'); try { mundos.cidade = await criaCidade(barra); mapa = new Mapa(mundos.cidade.raiz, (a, b) => aviso(a, b), () => abreMapa(false)); vila = new Vila(mundos.cidade.raiz, prog, mapa, (x, z) => !mundos.cidade!.empurra(x, z, 1), { aviso, moeda: e => som.moeda(e), carga: poeCarga, garagem: a => abreGaragem(a), loja: abreLoja, fechaCelular: () => abreCelular(false), largaMissao: () => { historia?.larga(); davi?.larga(); } });
     const cd = mundos.cidade; policia = new Policia(cd.transito, { livre: cd.livre, parede: cd.parede, altura: chaoDaCidade }); viaturas = new DesenhoDasViaturas(cd.raiz, chaoDaCidade); historia = new Contador(cd.raiz, prog, mapa, ren, { aviso, moeda: e => som.moeda(e), pausa: v => { pausado = v; ctl.solta(); if (v) { som.cala(); if (fase === 'pilota') fimManobra(); } }, onde: () => { const j = jogador(); return { x: j.x, z: j.z, rumo: j.rumo }; }, poe: l => { reiniciaEm(l); volta1(); }, policia: n => policia!.poe(n, jogador()), noite: () => { if (aj.hora === 'passa' && hora > 5 && hora < 20) hora = 20.5; }, ponto: () => som.moeda(), fechaCelular: () => abreCelular(false), voz, largaDavi: () => davi?.larga() }); criaCrime(cd); criaCelular(); } finally { elI.classList.remove('monta'); montando = false; } }
   mundo.raiz.visible = false; mundo = mundos[modo]!; if (!mundo.raiz.parent) cena.add(mundo.raiz); mundo.raiz.visible = true; const cid = modo === 'cidade'; camera.livre = mundo.livre?.bind(mundo) ?? null; ceu.alcance(cid ? 46 : 9); if (!cid) { molha = 0; clima.molhado.value = 0; ceu.poe(17, 0); } else { hora = aj.hora === 'passa' ? prog.d.hora : HORA_FIXA[aj.hora]; ceu.poe(hora, molha); } efe.limpa(); document.body.classList.toggle('cidade', cid);
   elI.classList.add('some'); $('#hud').classList.remove('some'); som.pausa(false); if (cid && !admin) emprestada = null; moto.seca = false; arrumaSoltas(); poeMoto(); aplica(); const l = cid && prog.d.lugar; reinicia(); if (l) { Object.assign(moto, l); volta1(); } montando = false; void online.entra(modo); if (!aula.feita) aula.comeca(); else if (cid) aviso('Vila Jacarandá', prog.d.trabalhos ? 'Abra o celular pra pegar um trabalho' : 'Abra o celular lá em cima e pegue seu primeiro trabalho', 4.5);
@@ -467,3 +473,4 @@ poeMoto(); requestAnimationFrame(laco);
 /* cada botão faz um clique; os de pilotar não */ addEventListener('click', e => { const b = (e.target as HTMLElement).closest?.('button'); if (b && !b.closest('#botoes') && b.id !== 'atira') som.clique(); }, true); addEventListener('pointerdown', () => som.acorda(), true);
 /* usado só pelos testes automáticos, com `npm run dev` ou ?teste */
 if (import.meta.env.DEV || import.meta.env.MODE === 'teste') Object.assign(window, { jogo: { voz, davi: () => davi, cena, moto, entrada, ape, aj, aplica, ctl, muda: ctl.muda.bind(ctl), passo, comeca, boneco, camera, ceu, chuva, mundos, mundo: () => mundo, mapa: () => mapa, poeHora: (h: number, m = 0) => { hora = h; molha = m; ceu.poe(h, m); clima.molhado.value = m; }, vai: reiniciaEm, abreMapa, jogador, escolheModo, ren, som, online, visitas, editor, quadroOnline, abreOnline, m3: () => m3, info: ren.info, cam: lente, trocaMontar, trocaCamera, fase: () => fase, pausa: (v: boolean) => { manual = v; }, memoria: () => [ren.info.memory.geometries, ren.info.memory.textures], prog, pontos, garagem, abreGaragem, abreCelular, poeMoto, celular: () => celular, abaixo: () => pausado, criaAdmin: () => admin ?? criaAdmin(), admin: () => admin, policia: () => policia, historia: () => historia, soltas: () => soltas, crime: () => crime, volante, desmonte: () => desmonte, loja: () => loja, armas, abreLoja, emprestada: () => emprestada, mudaFov, poder: () => poder, filmaMoto, vila: () => vila, desenha: () => garagem.aberta ? garagem.quadro(0, ren, cena.environment) : ren.render(cena, lente) } });
+}
