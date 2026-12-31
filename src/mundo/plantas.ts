@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Batch, V, loft, mtx, pintura, textura } from '../modelos/geometria';
 import { aleat } from './solo';
 
-const recorte = (t: THREE.Texture, c = 0xffffff) => new THREE.MeshStandardMaterial({ map: t, color: c, alphaTest: .45, side: THREE.DoubleSide, roughness: 1, envMapIntensity: .6 });
+const recorte = (t: THREE.Texture, c = 0xffffff) => { const m = new THREE.MeshStandardMaterial({ map: t, color: c, alphaTest: .45, side: THREE.DoubleSide, roughness: 1, envMapIntensity: .6 }); /* a folha recebe a mesma luz dos dois lados: sem isso o capim visto por trás ficava preto */ m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal*=faceDirection;'); }; return m; };
 const M = new THREE.Matrix4(), C = new THREE.Color(), Q = new THREE.Quaternion();
 export type Planta = [x: number, y: number, z: number, escala: number];
 /** separa por pedaços de 125 m: a placa de vídeo pula os que estão fora da tela */
@@ -17,8 +17,8 @@ export function capim(alvo: THREE.Object3D, pontos: Planta[]) {
 }
 
 /** árvores de copa redonda */
-export function arvores(alvo: THREE.Object3D, lista: Planta[], sombra = false) {
-  const folha = textura(256, 256, g => { for (let i = 0; i < 340; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 104, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r; g.fillStyle = `hsl(${aleat(70, 105)},${aleat(30, 48)}%,${aleat(20, 46)}%)`; g.beginPath(); g.ellipse(x, y, aleat(9, 15), aleat(4, 7), Math.random() * 6, 0, 7); g.fill(); } }, false);
+export function arvores(alvo: THREE.Object3D, lista: Planta[], sombra = false, /** cor da copa: verde, ou a flor do ipê */ tom: [h0: number, h1: number, s: number, l0: number, l1: number] = [70, 105, 39, 20, 46]) {
+  const folha = textura(256, 256, g => { for (let i = 0; i < 340; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 104, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r; g.fillStyle = `hsl(${aleat(tom[0], tom[1])},${aleat(tom[2] - 9, tom[2] + 9)}%,${aleat(tom[3], tom[4])}%)`; g.beginPath(); g.ellipse(x, y, aleat(9, 15), aleat(4, 7), Math.random() * 6, 0, 7); g.fill(); } }, false);
   const copa = new Batch(), tronco = new Batch(); for (let i = 0; i < 46; i++) { const a = i * 2.4, y = 1 - 2 * (i + .5) / 46, q = Math.sqrt(1 - y * y), d = V(Math.cos(a) * q, y * .72, Math.sin(a) * q), e = aleat(.55, 1), p = new THREE.PlaneGeometry(2.3, 2.3); copa.add(p, 0xffffff, new THREE.Matrix4().compose(V(d.x * 2.1 * e, 5.1 + d.y * 2.1 * e, d.z * 2.1 * e), new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), d.clone().normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), aleat(-.9, .9))), V(1, 1, 1))); }
   const cpg = copa.build(pintura).geometry, P = cpg.attributes.position, Nn = cpg.attributes.normal, w = V(0, 0, 0); for (let i = 0; i < P.count; i++) { w.set(P.getX(i), P.getY(i) - 4.7, P.getZ(i)).normalize(); Nn.setXYZ(i, w.x, w.y, w.z); } loft(tronco, [[0, 0, 0, .3, .3], [.5, 0, 0, .2, .2], [2.6, .1, 0, .16, .16], [4.8, 0, .1, .08, .08]], 0x5f4a35, { eixo: 'y', lados: 8 }); for (const s of [0, 2.1, 4.2]) loft(tronco, [[2.2, .06, 0, .09, .09], [4.3, Math.cos(s) * 1.2, Math.sin(s) * 1.2, .03, .03]], 0x5f4a35, { eixo: 'y', lados: 6 });
   junta(alvo, cpg, recorte(folha), lista, sombra); junta(alvo, tronco.build(pintura).geometry, pintura, lista, sombra);

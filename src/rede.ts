@@ -8,8 +8,10 @@ type Campos = Record<string, unknown>;
 export const BYTES = 15;
 const lim = (v: number, m: number) => Math.max(-m, Math.min(m, Math.round(Number.isFinite(v) ? v : 0))), PI2 = Math.PI * 2;
 /** p = [modo, x, y, z, rumo, ang, inclina, alto, v, guidao], do jeito que `escreve` monta */
-export function empacota(p: number[]): Uint8Array<ArrayBuffer> { const b = new Uint8Array(BYTES), d = new DataView(b.buffer); d.setUint8(0, lim(p[0], 3)); d.setInt16(1, lim(p[1] * 64, 32767)); d.setInt16(3, lim(p[2] * 100, 32767)); d.setInt16(5, lim(p[3] * 64, 32767)); d.setInt16(7, lim((p[4] - Math.round(p[4] / PI2) * PI2) * 10000, 32767)); d.setInt8(9, lim(p[5] * 60, 127)); d.setInt8(10, lim(p[6] * 70, 127)); d.setInt8(11, lim(p[7] * 60, 127)); d.setInt16(12, lim(p[8] * 100, 32767)); d.setInt8(14, lim(p[9] * 100, 127)); return b; }
-export function abre(d: DataView, i: number): number[] { return [d.getUint8(i), d.getInt16(i + 1) / 64, d.getInt16(i + 3) / 100, d.getInt16(i + 5) / 64, d.getInt16(i + 7) / 10000, d.getInt8(i + 9) / 60, d.getInt8(i + 10) / 70, d.getInt8(i + 11) / 60, d.getInt16(i + 12) / 100, d.getInt8(i + 14) / 100]; }
+/** posições viajam em pedaços de 1/24 de metro: cabe até 1365 m pra cada lado (igual no servidor/salas.mjs) */
+export const ESCALA = 24;
+export function empacota(p: number[]): Uint8Array<ArrayBuffer> { const b = new Uint8Array(BYTES), d = new DataView(b.buffer); d.setUint8(0, lim(p[0], 3)); d.setInt16(1, lim(p[1] * ESCALA, 32767)); d.setInt16(3, lim(p[2] * 100, 32767)); d.setInt16(5, lim(p[3] * ESCALA, 32767)); d.setInt16(7, lim((p[4] - Math.round(p[4] / PI2) * PI2) * 10000, 32767)); d.setInt8(9, lim(p[5] * 60, 127)); d.setInt8(10, lim(p[6] * 70, 127)); d.setInt8(11, lim(p[7] * 60, 127)); d.setInt16(12, lim(p[8] * 100, 32767)); d.setInt8(14, lim(p[9] * 100, 127)); return b; }
+export function abre(d: DataView, i: number): number[] { return [d.getUint8(i), d.getInt16(i + 1) / ESCALA, d.getInt16(i + 3) / 100, d.getInt16(i + 5) / ESCALA, d.getInt16(i + 7) / 10000, d.getInt8(i + 9) / 60, d.getInt8(i + 10) / 70, d.getInt8(i + 11) / 60, d.getInt16(i + 12) / 100, d.getInt8(i + 14) / 100]; }
 
 /** entra numa sala do servidor; se a conexão cair, tenta de novo sozinho */
 export function salaPropria(modo: string, endereco = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/sala`): Promise<Sala> {

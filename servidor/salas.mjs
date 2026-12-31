@@ -35,7 +35,7 @@ export class Salas {
     this.vez++; const longe = this.vez % 20 === 0;
     for (const s of this.salas.values()) {
       for (const j of s) if (!j.dorme && j.ficha && j.corpo && agora - j.visto > 15000) { j.dorme = true; this.outros(j, o => o.manda(JSON.stringify({ sai: j.id }))); /* celular no bolso: some até voltar */ }
-      const l = [...s].filter(j => j.ficha && j.corpo && !j.dorme).map(j => ({ j, x: j.corpo.readInt16BE(1) / 64, z: j.corpo.readInt16BE(5) / 64 }));
+      const l = [...s].filter(j => j.ficha && j.corpo && !j.dorme).map(j => ({ j, x: j.corpo.readInt16BE(1) / 24, z: j.corpo.readInt16BE(5) / 24 }));
       for (const a of l) { if (a.j.cheio()) continue; const v = l.filter(b => b !== a && ((b.j.mudou && Math.hypot(a.x - b.x, a.z - b.z) < PERTO) || (longe && b.j.mudouLonge))).map(b => b.j); if (v.length) a.j.manda(this.pacote(v)); }
       for (const { j } of l) { j.mudou = false; if (longe) j.mudouLonge = false; }
     }

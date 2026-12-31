@@ -21,8 +21,8 @@ export class Davi {
     return (this.oferta = l.length ? l[Math.floor(this.rnd() * l.length)] : null);
   }
   /** devolve true se ele precisou dar uma micha */
-  aceita() { const v = this.oferta; if (!v) return false; this.cb.largaOutros(); this.pedido = { v, nome: v.nome, pegou: false }; this.oferta = null; const deu = !this.p.d.mochila.micha; if (deu) { this.p.d.mochila.micha = 1; this.p.grava(); } this.guia(); return deu; }
-  larga() { if (!this.pedido) return; this.pedido = null; if (this.mapa.fixo) this.mapa.limpa(); this.hud(); }
+  aceita() { const v = this.oferta; if (!v) return false; this.cb.largaOutros(); this.pedido = { v, nome: v.nome, pegou: false }; v.reservada = true; this.oferta = null; const deu = !this.p.d.mochila.micha; if (deu) { this.p.d.mochila.micha = 1; this.p.grava(); } this.guia(); return deu; }
+  larga() { if (!this.pedido) return; this.pedido.v.reservada = false; this.pedido = null; if (this.mapa.fixo) this.mapa.limpa(); this.hud(); }
   guia() { const o = this.pedido; if (!o) return; if (o.pegou) this.mapa.marca(CASA_DO_DAVI, true); else this.mapa.marca({ x: o.v.x, z: o.v.z, nome: MOTOS[o.nome].nome }, true); }
   private sumida = 0;
   quadro(dt: number) {

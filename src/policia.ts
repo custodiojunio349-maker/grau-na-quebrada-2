@@ -1,4 +1,4 @@
-import { AVENIDA, LINHAS, linha, rota } from './mundo/cidade/tracado';
+import { AVENIDA, LINHAS, LINHAS_X, linha, rota } from './mundo/cidade/tracado';
 import { VIDA_VIATURA } from './roubo';
 import { bateNoCarro, type Carro, type Transito } from './mundo/cidade/transito';
 
@@ -30,7 +30,7 @@ export class Policia {
   /** muda o nível de procurado na hora (missão e painel do dono) */
   poe(nivel: number, j: { x: number; z: number }) { nivel = limita(nivel, 0, 3); if (!nivel) { this.solta(j); return; } this.nivel = nivel; this.calor = CALOR[nivel]; this.some = this.folga = 0; this.ult = { x: j.x, z: j.z }; this.chama(j); }
   /** esquece o jogador: as viaturas vão embora */
-  solta(j: { x: number; z: number }, folga = 5) { this.nivel = this.calor = this.some = this.suspeita = 0; this.folga = folga; for (const u of this.unidades) { u.perto = 0; if (u.modo === 'cerco') { u.modo = 'sai'; u.tRota = 0; let m = -1; for (const x of LINHAS) for (const z of LINHAS.slice(1)) { const d = Math.hypot(x - j.x, z - j.z), v = this.rnd() * 60 + (d > 130 && d < 260 ? 100 : 0); if (v > m) { m = v; u.fim = { x, z }; } } } } }
+  solta(j: { x: number; z: number }, folga = 5) { this.nivel = this.calor = this.some = this.suspeita = 0; this.folga = folga; for (const u of this.unidades) { u.perto = 0; if (u.modo === 'cerco') { u.modo = 'sai'; u.tRota = 0; let m = -1; for (const x of LINHAS_X) for (const z of LINHAS.slice(1)) { const d = Math.hypot(x - j.x, z - j.z), v = this.rnd() * 60 + (d > 130 && d < 260 ? 100 : 0); if (v > m) { m = v; u.fim = { x, z }; } } } } }
   /** garante uma viatura por nível na perseguição, as mais perto primeiro */
   private chama(j: { x: number; z: number }) {
     while (this.unidades.filter(u => !u.quebrada).length < Math.max(RONDA, this.nivel) && this.unidades.length < 6) this.nova(j); const d = (u: Unidade) => Math.hypot(u.c.x - j.x, u.c.z - j.z), livres = this.unidades.filter(u => u.modo !== 'cerco' && !u.quebrada).sort((a, b) => d(a) - d(b));

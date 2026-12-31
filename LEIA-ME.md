@@ -53,7 +53,7 @@ Outros comandos: `npm test` confere a física, o trânsito, o GPS, as motos, o d
 - `src/modelos/passada.ts`: tamanho do passo andando e correndo. O desenho da corrida está em `poseWalk`, em `src/modelos/pessoa.ts`.
 - `src/mundo/pista.ts`: modo Pista de grau.
 - `src/mundo/ceu.ts`: hora do dia, luz e chuva.
-- `src/mundo/cidade/`: modo Cidade. `tracado.ts` tem as ruas, os lugares, as favelas, as caixinhas, as lojas com cofre e o banco, `transito.ts` os carros, semáforos e pedestres, `fachadas.ts` as paredes e placas, `cidade.ts` monta tudo.
+- `src/mundo/cidade/`: modo Cidade. `tracado.ts` tem as ruas, os lugares, as favelas, as caixinhas, as lojas com cofre e o banco, `transito.ts` os carros, semáforos e pedestres, `fachadas.ts` as paredes e placas, `cidade.ts` monta tudo, `torres.ts` os prédios altos e `bh.ts` os lugares de Belo Horizonte (Praça Sete, Mercado Central, Praça da Estação, Viaduto Santa Tereza, Parque Municipal, Praça da Liberdade, Pampulha, Mineirão, Praça do Papa e a Serra do Curral).
 
 ## Etapas
 1. **Moto e física em pista vazia (pronta)**
@@ -64,4 +64,5 @@ Outros comandos: `npm test` confere a física, o trânsito, o GPS, as motos, o d
 6. **Som, otimização e polimento (pronta)**, com rádio, aula pra quem começa e cidade mais leve
 7. **Jogo online (pronta)**, com apelido, frases, lista de jogadores e código do Admin; curvas mais fechadas e sem derrapar à toa
 8. **Tela do jeito do jogador (pronta)**, limpa por padrão, com editor de botões
-9. **Servidor próprio do online (pronto, falta pôr no ar)**
+9. **Servidor próprio do online (pronto e no ar)**
+10. **Belo Horizonte (pronta)**, mapa quase três vezes maior: a Vila Jacarandá virou um bairro e a avenida segue até o Centro, Savassi, Pampulha e Mangabeiras

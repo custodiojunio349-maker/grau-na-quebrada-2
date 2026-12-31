@@ -6,7 +6,7 @@ import { descarta, fazMoto } from './modelos/garagem3d';
 import type { Moto3D } from './modelos/moto3d';
 import { TORCIDA, makePerson, passada, pose, poseRide, poseWalk, type Pessoa } from './modelos/pessoa';
 import type { Modo } from './mundo/mundo';
-import { altura } from './mundo/cidade/tracado';
+import { LESTE, altura } from './mundo/cidade/tracado';
 import type { Progresso } from './progresso';
 import type { Alvo } from './mundo/cidade/cidade';
 import type { Longe } from './mundo/longe';
@@ -16,7 +16,7 @@ import { ALVOS, CARROS, DE_LUXO, FERRAMENTAS, SEM_ARMA, demora, falta, sorteiaPr
 /** moto parada no mundo: do painel do dono, a sua (quando você está em outra) ou uma da rua, presa a uma vaga */
 export interface Solta { m: Moto3D; nome: NomeMoto; pecas: Pecas; minha: boolean; roubada?: boolean; vaga?: DaRua; x: number; z: number; rumo: number; mundo: Modo }
 type Estado = 'quieta' | 'rende' | 'corre' | 'foge';
-export interface DaRua extends Vaga { pecas: Pecas; s: Solta | null; p: Pessoa | null; estado: Estado; t: number; roupa: number; px: number; pz: number; pr: number; v: number }
+export interface DaRua extends Vaga { /** é a encomenda do Davi: não some do mapa */ reservada?: boolean; pecas: Pecas; s: Solta | null; p: Pessoa | null; estado: Estado; t: number; roupa: number; px: number; pz: number; pr: number; v: number }
 export interface Acao { txt: string; /** distância até a moto (0 = portão) */ d: number; faz(): void }
 interface Cb {
   aviso(a: string, b: string, dura?: number): void; poe(s: Solta): void; tira(s: Solta): void; arruma(): void; livre(x: number, z: number): boolean; policia(nivel: number): void; /** alguma viatura está vendo agora */ vista(): boolean; procurado(): boolean;
@@ -33,7 +33,7 @@ export class Crime {
   /** cofres e caixinhas: os vazios ficam abertos até encher de novo, longe da sua vista */
   private cofres(eu: Eu | null) { const v = this.p.d.vazios, agora = Date.now(); for (const a of this.cb.alvos) { const vazio = (v[a.id] ?? 0) > agora; if (vazio !== a.aberto && (vazio || !eu || dist(a, eu) > 60)) { a.abre(vazio); a.aberto = vazio; } if (!vazio && !a.aberto) delete v[a.id]; } }
   /** completa as vagas da rua, longe de quem joga */
-  private repoe(eu: Eu | null) { for (const [gente, n] of [[false, PARADAS], [true, COM_DONO]] as const) for (let k = this.vagas.filter(v => v.gente === gente && !v.galpao).length; k < n; k++) { const v = sorteiaVaga(this.rnd, gente, this.cb.livre, this.vagas, eu && { x: eu.x, z: eu.z, d: 110 }); if (v) this.vagas.push(this.nova(v)); } }
+  private repoe(eu: Eu | null) { /* o mapa é grande: as motos que ficaram pra trás dão lugar a outras por perto */ if (eu) this.vagas = this.vagas.filter(v => v.galpao || v.s || v.estado !== 'quieta' || v.reservada || dist(v, eu) < 340); for (const [gente, n] of [[false, PARADAS], [true, COM_DONO]] as const) for (let k = this.vagas.filter(v => v.gente === gente && !v.galpao).length; k < n; k++) { const v = sorteiaVaga(this.rnd, gente, this.cb.livre, this.vagas, eu && { x: eu.x, z: eu.z, d: 110 }); if (v) this.vagas.push(this.nova(v)); } }
   private nova(v: Vaga): DaRua { const cor = this.rnd() < .5 ? Math.floor(this.rnd() * PECAS[0].itens.length) : 0; return { ...v, pecas: { ...ORIGINAL, cor }, s: null, p: null, estado: 'quieta', t: 0, roupa: Math.floor(this.rnd() * TORCIDA.length), px: v.x, pz: v.z, pr: v.rumo, v: 0 }; }
   /** põe uma moto de luxo no galpão e fecha o portão */
   private guarda() { const g = this.cb.galpao; g.abre(false); this.vagas = this.vagas.filter(v => { if (v.galpao) this.some(v); return !v.galpao; }); this.vagas.push(this.nova({ nome: DE_LUXO[Math.floor(this.rnd() * DE_LUXO.length)], x: g.x, z: g.z - 6, rumo: 0, gente: false, galpao: true })); this.fechado = 0; }
@@ -103,7 +103,7 @@ export class Crime {
     this.respira -= dt; for (const v of [...this.vagas]) {
       const d = dist(v, eu); if (v.estado === 'quieta') { if (!v.s && d < PERTO && this.respira <= 0) { this.aparece(v); this.respira = .35; } else if (v.s && d > LONGE) this.some(v); if (v.p && v.s) { const a = Math.atan2(eu.x - v.x, eu.z - v.z) - v.rumo; v.p.head.rotation.y = d < 7 ? limita(Math.atan2(Math.sin(a), Math.cos(a)), -1.1, 1.1) : -.3; } }
       else { v.t += dt;
-        if (v.estado === 'foge') { v.v = Math.min(17, v.v + 7 * dt); v.x += Math.sin(v.rumo) * v.v * dt; v.z += Math.cos(v.rumo) * v.v * dt; const s = v.s; if (s) { s.x = v.x; s.z = v.z; s.m.root.position.set(v.x, altura(v.x, v.z), v.z); s.m.rw.rotation.x += v.v / .34 * dt; s.m.fw.rotation.x += v.v / .34 * dt; } if (v.t > 1 && v.t < 1 + dt * 1.5 && v.p && s) poseRide(v.p, s.m, { ang: 0, corpo: 0, guidao: 0, pe: 0, ladoPe: 1, treme: 0, curva: 0, vento: .4, ar: 0 }); if (v.t > 7 || Math.max(Math.abs(v.x), Math.abs(v.z)) > 246 || v.t > .8 && !this.cb.livre(v.x + Math.sin(v.rumo) * 1.4, v.z + Math.cos(v.rumo) * 1.4)) this.fora(v); }
+        if (v.estado === 'foge') { v.v = Math.min(17, v.v + 7 * dt); v.x += Math.sin(v.rumo) * v.v * dt; v.z += Math.cos(v.rumo) * v.v * dt; const s = v.s; if (s) { s.x = v.x; s.z = v.z; s.m.root.position.set(v.x, altura(v.x, v.z), v.z); s.m.rw.rotation.x += v.v / .34 * dt; s.m.fw.rotation.x += v.v / .34 * dt; } if (v.t > 1 && v.t < 1 + dt * 1.5 && v.p && s) poseRide(v.p, s.m, { ang: 0, corpo: 0, guidao: 0, pe: 0, ladoPe: 1, treme: 0, curva: 0, vento: .4, ar: 0 }); if (v.t > 7 || v.x < -246 || v.x > LESTE + 6 || Math.abs(v.z) > 246 || v.t > .8 && !this.cb.livre(v.x + Math.sin(v.rumo) * 1.4, v.z + Math.cos(v.rumo) * 1.4)) this.fora(v); }
         else if (v.p) { if (v.estado === 'rende') { v.p.root.rotation.set(0, v.pr, 0); v.p.root.position.set(v.px, altura(v.px, v.pz), v.pz); const j = Math.sin(v.t * 26) * .012; pose(v.p, { hip: V(j, .9, 0), lean: -.04, hL: V(.34, 1.86, .1), hR: V(-.34, 1.86, .1), fL: V(.13, 0, 0), fR: V(-.13, 0, 0), elbow: { x: 1, y: .1, z: 0 } }); if (v.t > 1.7) { v.estado = 'corre'; v.t = 0; v.pr = Math.abs(Math.sin(v.rumo)) > .5 ? (Math.sin(v.rumo) * (v.px - eu.x) > 0 ? v.rumo : v.rumo + Math.PI) : (Math.cos(v.rumo) * (v.pz - eu.z) > 0 ? v.rumo : v.rumo + Math.PI); } }
           else { const x = v.px + Math.sin(v.pr) * 4.8 * dt, z = v.pz + Math.cos(v.pr) * 4.8 * dt; if (this.cb.livre(x, z)) { v.px = x; v.pz = z; } else v.pr += 1.57; v.p.root.position.set(v.px, altura(v.px, v.pz), v.pz); v.p.root.rotation.y = v.pr; poseWalk(v.p, v.t * 4.8 * passada(4.8), 4.8, false); if (v.t > 9) this.fora(v); } } }
     }
