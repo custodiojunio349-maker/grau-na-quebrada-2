@@ -126,8 +126,9 @@ input:disabled { background: #e3e8e7; }
 .telefone strong { color: var(--tinta); font-size: 1.1rem; }
 .links { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
 
-/* Crédito ao Google, no estilo que ele pede: letra simples, cinza, sem traduzir. */
-.fonte { padding-top: .35rem; color: #5e5e5e; font: 400 14px/1.4 Roboto, "Segoe UI", sans-serif; white-space: nowrap; }
+/* Crédito ao Google. Ele pede o logotipo com 16 a 19 de altura, 10 de espaço livre em volta e 5 embaixo. */
+.fonte { padding-top: .35rem; color: #5e5e5e; font-size: 14px; }
+.logo-google { height: 18px; margin: 5px 10px 5px 0; vertical-align: middle; }
 
 .seu { display: flex; flex-direction: column; gap: .85rem; }
 .linha { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }

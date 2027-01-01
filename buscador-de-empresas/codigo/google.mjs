@@ -35,7 +35,7 @@ export function arruma(lugar) {
 const MOTIVOS = {
   API_KEY_INVALID: 'O Google não reconheceu esta chave. Copie a chave inteira, sem espaços, e tente de novo.',
   SERVICE_DISABLED: 'A chave existe, mas falta ativar a "Places API (New)" no seu projeto do Google. Ative, espere 5 minutos e tente de novo.',
-  BILLING_DISABLED: 'O projeto desta chave não tem conta de faturamento. Use a Maps Demo Key, que não pede cartão, ou ative o faturamento no Google.',
+  BILLING_DISABLED: 'O projeto desta chave está sem faturamento ativo. Isso também acontece quando o teste grátis do Google Cloud acaba. Veja o Faturamento no painel do Google ou use a chave de teste, que não pede cartão.',
   API_KEY_SERVICE_BLOCKED: 'Esta chave está restrita a outros serviços. No painel do Google, libere a "Places API (New)" para ela.',
   API_KEY_IP_ADDRESS_BLOCKED: 'Esta chave só aceita outro endereço de internet. No painel do Google, tire a restrição de IP dela.',
   API_KEY_HTTP_REFERRER_BLOCKED: 'Esta chave só funciona dentro de um site. No painel do Google, tire a restrição de site dela.',

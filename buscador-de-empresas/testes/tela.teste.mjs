@@ -332,8 +332,9 @@ test('modo real: chave, busca, contador e número certo no WhatsApp', opcoes, as
   await busca();
   assert.match(await pagina.locator('#placar-google').textContent(), /1 de 30 hoje, 1 de 900 no mês/);
   await cartao(malvada).waitFor(); // código no nome aparece como texto, não roda
-  assert.equal(await pagina.locator('.cartao img').count(), 0);
-  assert.equal(await pagina.locator('.fonte [translate="no"]').textContent(), 'Google Maps');
+  assert.equal(await pagina.locator('.cartao img:not(.logo-google)').count(), 0);
+  const logo = await pagina.getByAltText('Google Maps').evaluate(async (i) => { await i.decode(); return { altura: i.height, proporcao: i.width / i.height }; });
+  assert.ok(logo.altura >= 16 && logo.altura <= 19 && Math.abs(logo.proporcao - 98 / 18) < 0.1, 'o logotipo do Google segue o tamanho que ele pede');
 
   await pagina.locator('#form-busca button').click();
   await pagina.getByText('Não gastei outra consulta').waitFor();

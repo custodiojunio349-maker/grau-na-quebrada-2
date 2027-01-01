@@ -20,6 +20,7 @@ const PAGINAS = new Map([
   ['/tela/estilo.css', ['tela/estilo.css', 'text/css']],
   ['/tela/ajuda.css', ['tela/ajuda.css', 'text/css']],
   ['/tela/tela.js', ['tela/tela.js', 'text/javascript']],
+  ['/tela/google-maps.svg', ['tela/google-maps.svg', 'image/svg+xml']],
   ['/codigo/regras.mjs', ['codigo/regras.mjs', 'text/javascript']],
 ]);
 

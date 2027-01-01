@@ -177,7 +177,7 @@ test('explica em português cada recusa do Google', async () => {
   const casos = [
     [recusa(400, 'API_KEY_INVALID'), 400, /não reconheceu esta chave/],
     [recusa(403, 'SERVICE_DISABLED'), 400, /falta ativar a "Places API \(New\)"/],
-    [recusa(403, 'BILLING_DISABLED'), 400, /conta de faturamento/],
+    [recusa(403, 'BILLING_DISABLED'), 400, /sem faturamento ativo/],
     [recusa(403, 'API_KEY_SERVICE_BLOCKED'), 400, /restrita a outros serviços/],
     [recusa(403, 'API_KEY_IP_ADDRESS_BLOCKED'), 400, /restrição de IP/],
     [recusa(429, 'RATE_LIMIT_EXCEEDED', { quota_limit: 'SearchTextRequestPerMinutePerProject' }), 429, /Espere 1 minuto/],
@@ -431,7 +431,7 @@ test('só atende o navegador deste computador e só entrega as páginas do progr
   assert.equal((await crua('/api/buscar', { origin: 'https://site-malvado.com' }, 'POST')).statusCode, 403);
   assert.equal((await crua('/api/inventado', comando)).statusCode, 404);
   for (const caminho of ['/codigo/guardar.mjs', '/../package.json', '/codigo/../package.json', '/tela/', '/favicon.ico', `/${pasta}/chave-google.txt`]) assert.equal((await crua(caminho)).statusCode, 404, caminho);
-  for (const caminho of ['/', '/ajuda', '/tela/estilo.css', '/tela/ajuda.css', '/tela/tela.js', '/codigo/regras.mjs']) {
+  for (const caminho of ['/', '/ajuda', '/tela/estilo.css', '/tela/ajuda.css', '/tela/tela.js', '/tela/google-maps.svg', '/codigo/regras.mjs']) {
     const r = await crua(caminho);
     assert.deepEqual([r.statusCode, r.headers['cache-control'], r.headers['access-control-allow-origin']], [200, 'no-store', undefined], caminho);
     assert.match(r.headers['content-security-policy'], /default-src 'none'/);

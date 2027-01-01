@@ -197,6 +197,9 @@ function redesenhaPasso(id) {
 
 const TIPO_DO_TELEFONE = { celular: 'celular', fixo: 'telefone fixo', outro: 'outro tipo de número' };
 
+/* O Google pede o logotipo dele junto dos dados. O desenho é o oficial e não pode ser mudado. */
+const logoDoGoogle = () => cria('img', { class: 'logo-google', src: '/tela/google-maps.svg', alt: 'Google Maps' });
+
 /* Lado esquerdo: o que veio do Google. */
 function ladoDoGoogle(ficha, empresa) {
   const maps = linkFora('Abrir no Google Maps', noExemplo() ? 'https://www.google.com/maps' : empresa?.maps || linkMaps(ficha.id, ficha.busca));
@@ -225,7 +228,7 @@ function ladoDoGoogle(ficha, empresa) {
       botao('Já tem site: não mostrar mais', () => muda(ficha.id, { temSite: true }), { class: 'link' })),
     !empresa.ativa && cria('p', { class: 'alerta' }, 'Atenção: o Google diz que ela não está funcionando.'),
     cria('p', { class: 'links' }, maps, linkFora('Procurar site no Google', `https://www.google.com/search?q=${encodeURIComponent(procurar.trim())}`)),
-    cria('p', { class: 'fonte' }, noExemplo() ? 'Empresa inventada' : cria('span', { translate: false }, 'Google Maps'), empresa.creditos.map((c) => [' · ', c.link ? linkFora(c.nome, c.link) : c.nome])));
+    cria('p', { class: 'fonte' }, noExemplo() ? 'Empresa inventada' : logoDoGoogle(), empresa.creditos.map((c) => [' · ', c.link ? linkFora(c.nome, c.link) : c.nome])));
 }
 
 /* Lado direito: o que é seu. */

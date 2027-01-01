@@ -30,7 +30,9 @@ Os testes de tela precisam do Playwright: `npm install --no-save playwright` e d
 ## Regras do Google que o código segue
 
 - Só grava o código do lugar (place ID). Nome, categoria, endereço, telefone e site ficam na memória da página e somem quando ela fecha. Um teste confere isso.
-- Mostra o crédito "Google Maps" junto dos dados e os links dos termos e da privacidade no rodapé.
+- Mostra o logotipo oficial do Google Maps junto dos dados (`tela/google-maps.svg`, que não pode ser alterado) e os links dos termos e da privacidade no rodapé.
+- É para uso próprio. Os termos proíbem publicar ou repassar os dados, montar catálogo com eles e fazer propaganda em massa.
+- A chave de teste (Maps Demo Key) é só para testar. O contrato dela proíbe uso em produção.
 - Pede só os campos que aparecem na tela. Telefone e site colocam a consulta na faixa "Enterprise", que tem 1.000 consultas grátis por mês em cada tipo (busca e dados de uma empresa).
 - Cada consulta é contada antes de sair, e uma que falhou nunca é repetida sozinha. O dia e o mês viram à meia-noite da Califórnia, como no Google.
 - A chave fica em `C:\Users\SEU-NOME\BuscadorDeEmpresas\chave-google.txt`, fora desta pasta, e nunca vai para a tela.
@@ -45,7 +47,7 @@ Os testes de tela precisam do Playwright: `npm install --no-save playwright` e d
 ## Documentação usada (janeiro de 2027)
 
 - [Text Search (New)](https://developers.google.com/maps/documentation/places/web-service/text-search) e [Place Details (New)](https://developers.google.com/maps/documentation/places/web-service/place-details)
-- [Preços](https://developers.google.com/maps/billing-and-pricing/pricing) e [como controlar custos](https://developers.google.com/maps/billing-and-pricing/manage-costs)
-- [Maps Demo Key](https://developers.google.com/maps/demo-key)
-- [Regras e crédito](https://developers.google.com/maps/documentation/places/web-service/policies), [place ID](https://developers.google.com/maps/documentation/places/web-service/place-id), [termos](https://cloud.google.com/maps-platform/terms) e [termos de cada serviço](https://cloud.google.com/maps-platform/terms/maps-service-terms)
+- [Preços](https://developers.google.com/maps/billing-and-pricing/pricing), [faturamento e teste grátis](https://developers.google.com/maps/billing-and-pricing/billing-overview), [como controlar custos](https://developers.google.com/maps/billing-and-pricing/manage-costs) e [como ajustar a cota](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing)
+- [Maps Demo Key](https://developers.google.com/maps/demo-key) e [o contrato dela](https://cloud.google.com/terms/maps-platform/demo-project-terms)
+- [Regras e crédito](https://developers.google.com/maps/documentation/places/web-service/policies), [place ID](https://developers.google.com/maps/documentation/places/web-service/place-id), [termos](https://cloud.google.com/maps-platform/terms), [termos de cada serviço](https://cloud.google.com/maps-platform/terms/maps-service-terms) e [usos proibidos](https://cloud.google.com/terms/aup)
 - [Link do WhatsApp com texto pronto](https://faq.whatsapp.com/5913398998672934) e [regras do WhatsApp Business](https://whatsappbusiness.com/policy/)

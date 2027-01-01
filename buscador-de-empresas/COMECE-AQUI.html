@@ -86,13 +86,14 @@
           <tr><td>Abrir o Google Maps ou o WhatsApp, anotar, mudar o status</td><td>Não conta</td></tr>
         </tbody>
       </table>
-      <p>Todo mês, o Google dá 1.000 buscas grátis e mais 1.000 consultas de nome e telefone grátis. Se a sua chave tiver cartão e você passar disso, cada busca a mais custa US$ 0,035 e cada consulta de nome e telefone a mais custa US$ 0,02. Conferi esses preços em janeiro de 2027. Antes de cadastrar um cartão, veja a <a href="https://developers.google.com/maps/billing-and-pricing/pricing" target="_blank" rel="noopener">tabela atual do Google</a>.</p>
+      <p>Todo mês, o Google dá 1.000 buscas grátis e mais 1.000 consultas de nome e telefone grátis. Se a sua chave tiver cartão e você passar disso, cada busca a mais custa US$ 0,035 e cada consulta de nome e telefone a mais custa US$ 0,02. Conferi esses preços em janeiro de 2027. Antes de cadastrar um cartão, veja a <a href="https://developers.google.com/maps/billing-and-pricing/pricing?hl=pt-br" target="_blank" rel="noopener">tabela atual do Google</a>.</p>
+      <p>Algumas páginas do Google em português ainda falam em US$ 200 grátis por mês. Esse crédito acabou em fevereiro de 2025. Siga a tabela.</p>
 
       <h3>As três travas</h3>
       <ol class="passos">
-        <li><b>Chave sem cartão.</b> A Maps Demo Key, a melhor para começar, não pede cartão. Quando as 100 consultas do dia acabam, ela para e volta no dia seguinte, sem cobrar nada.</li>
+        <li><b>Chave de teste, sem cartão.</b> É a melhor para começar. Quando as 100 consultas do dia acabam, ela para e volta no dia seguinte, sem cobrar nada.</li>
         <li><b>Trava do programa.</b> Ele para sozinho em 30 consultas por dia e 900 por mês. O alto da tela mostra quanto você já usou. Se você usar o programa em dois computadores, cada um conta separado.</li>
-        <li><b>Trava no Google.</b> Se um dia você usar uma chave com cartão, coloque também um limite de 32 por dia no painel do Google. O passo a passo está na parte 4.</li>
+        <li><b>Trava no Google.</b> Quando passar para a chave com cartão, coloque também um limite de 32 por dia no painel do Google. O passo a passo está na parte 4.</li>
       </ol>
       <p class="alerta">O "alerta de orçamento" do Google não é uma trava. Ele só manda um e-mail: as consultas continuam, e a cobrança também.</p>
     </section>
@@ -102,25 +103,33 @@
       <p>A chave é como uma senha que diz ao Google quem está consultando. Sem ela, o programa mostra só as empresas inventadas.</p>
 
       <h3>Opção A: chave de teste, sem cartão (comece por esta)</h3>
+      <p>Com ela você descobre, sem gastar nada, se o programa acha boas empresas na sua região.</p>
       <ol class="passos">
-        <li>Abra a página da <a href="https://mapsplatform.google.com/maps-demo-key/" target="_blank" rel="noopener">Maps Demo Key</a> e entre com a sua conta pessoal do Google, a do Gmail.</li>
-        <li>Siga as telas até a chave aparecer e copie. Ela é uma linha comprida de letras e números.</li>
+        <li>Abra a página da <a href="https://developers.google.com/maps/demo-key?hl=pt-br" target="_blank" rel="noopener">chave de demonstração do Google</a> (Maps Demo Key) e clique em <b>Receber uma chave de demonstração</b>.</li>
+        <li>Entre com a sua conta pessoal do Google, a do Gmail, e aceite os termos. A chave aparece na hora. Ela é uma linha comprida de letras e números: copie.</li>
         <li>No programa, abra <b>Configurações</b>, cole em <b>Cole a chave aqui</b> e clique em <b>Salvar e testar a chave</b>.</li>
         <li>Se a chave funcionar, o programa passa sozinho para o modo real.</li>
       </ol>
-      <p>O Google oferece esta chave para testar e experimentar. Se o programa virar a sua ferramenta de trabalho, passe para a opção B, que também tem a parte grátis.</p>
+      <p class="alerta"><b>Esta chave é só para testar.</b> O contrato do Google proíbe usar ela no trabalho de verdade. Quando o teste der certo, passe para a opção B, que também tem uma parte grátis.</p>
 
-      <h3>Opção B: chave normal, com cartão</h3>
+      <h3>Opção B: chave normal, com cartão (para trabalhar)</h3>
+      <p>Antes de cadastrar o cartão, saiba três coisas:</p>
+      <ul>
+        <li>A primeira conta no Google Cloud começa em um teste grátis de até 90 dias, que não cobra o cartão. Quando o teste acaba, as buscas param até você aceitar a conta paga. A parte grátis de todo mês continua depois disso.</li>
+        <li>O Google pode pedir um pagamento adiantado, uma vez só, para ativar a conta. O valor aparece na tela e vira crédito para usar depois. Não quer pagar? Pare ali e continue no modo de exemplo.</li>
+        <li>Não crie várias contas para ganhar mais consultas grátis. O Google proíbe.</li>
+      </ul>
       <p>Faça todos os passos antes de colar a chave no programa. O passo 6 é o que protege você de cobrança.</p>
       <ol class="passos">
-        <li>Abra o <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">painel do Google Cloud</a>, entre com a sua conta e crie um projeto. Pode chamar de "Buscador".</li>
-        <li>Ative o faturamento e cadastre o cartão. O Google pede isso até para quem só vai usar a parte grátis.</li>
-        <li>Abra a <a href="https://console.cloud.google.com/apis/library/places.googleapis.com" target="_blank" rel="noopener">Places API (New)</a> e clique em <b>Ativar</b> (Enable). Confira se o nome tem "(New)".</li>
-        <li>Abra <a href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener">Chaves e credenciais</a> (Keys &amp; Credentials), clique em <b>Criar credenciais</b> e escolha <b>Chave de API</b>.</li>
-        <li>Nas restrições da chave, em <b>Restrições de API</b>, deixe marcada só a <b>Places API (New)</b>. Assim, quem pegar a sua chave não consegue usar em outros serviços.</li>
-        <li><b>Coloque a trava.</b> Abra <a href="https://console.cloud.google.com/google/maps-apis/quotas" target="_blank" rel="noopener">Cotas</a> (Quotas) e escolha <b>Places API (New)</b>. Procure os limites por dia (per day) de <b>SearchText</b> e de <b>GetPlace</b>. Em cada um, clique em <b>Editar</b>, escreva <b>32</b> e envie. São no máximo 992 por mês, abaixo das 1.000 grátis.</li>
-        <li>Espere 5 minutos e cole a chave no programa, em <b>Configurações</b>.</li>
+        <li>Abra o <a href="https://console.cloud.google.com/projectcreate?hl=pt-br" target="_blank" rel="noopener">painel do Google Cloud</a>, entre com a sua conta e crie um projeto. Pode chamar de "Buscador".</li>
+        <li>Abra o <a href="https://console.cloud.google.com/projectselector/billing?hl=pt-br" target="_blank" rel="noopener">Faturamento</a>, escolha o projeto e cadastre o cartão. O Google pede isso até para quem só vai usar a parte grátis.</li>
+        <li>Abra a <a href="https://console.cloud.google.com/apis/library/places.googleapis.com?hl=pt-br" target="_blank" rel="noopener">Places API (New)</a>, que também aparece como <b>API Places (nova)</b>, e clique em <b>Ativar</b>.</li>
+        <li>Abra <a href="https://console.cloud.google.com/projectselector/google/maps-apis/credentials?hl=pt-br" target="_blank" rel="noopener">Chaves e credenciais</a>, clique em <b>Criar credenciais</b> e escolha <b>Chave de API</b>.</li>
+        <li>Abra a lista <b>Selecionar restrições de API</b> e deixe marcada só a <b>Places API (New)</b>. Assim, quem pegar a sua chave não consegue usar em outros serviços. Clique em <b>Criar</b> e copie a chave.</li>
+        <li><b>Coloque a trava.</b> Abra <a href="https://console.cloud.google.com/project/_/google/maps-apis/quotas?hl=pt-br" target="_blank" rel="noopener">Cotas</a> e escolha a <b>Places API (New)</b>. Procure os limites por dia (per day) de <b>SearchText</b> e de <b>GetPlace</b>. Em cada um, marque a caixinha, clique em <b>Editar</b>, escreva <b>32</b> e clique em <b>Enviar solicitação</b>. São no máximo 992 por mês, abaixo das 1.000 grátis.</li>
+        <li>Espere 5 minutos e confira se os dois limites mostram 32. Só então cole a chave no programa, em <b>Configurações</b>. Ela entra no lugar da chave de teste.</li>
       </ol>
+      <p>Durante o teste grátis, o botão <b>Editar</b> da trava pode ficar apagado. Tudo bem, porque o teste não cobra. No dia em que aceitar a conta paga, coloque a trava antes de voltar a usar o programa.</p>
       <p>O painel do Google muda de vez em quando. Se um botão tiver outro nome, procure o mais parecido.</p>
 
       <h3>Cuide da sua chave</h3>
@@ -168,11 +177,13 @@
         <li>Se não responderem, não insista no dia seguinte.</li>
         <li>Se pedirem para parar, marque <b>Não quer contato</b> na hora.</li>
       </ul>
+      <p>O Google também proíbe usar o serviço dele para propaganda em massa. É mais um motivo para o programa não ter envio automático.</p>
     </section>
 
     <section id="guardado">
       <h2>7. O que fica guardado</h2>
       <p>O Google só deixa guardar o código de cada empresa. Por isso o nome, o endereço e o telefone aparecem na tela e somem quando você fecha ou atualiza a página. Para ver de novo, use o botão <b>Ver nome e telefone</b> na sua lista.</p>
+      <p>Pela mesma regra, não copie esses dados para uma planilha nem para as anotações. O que a própria empresa contar para você, como o nome do dono ou outro telefone, pode anotar à vontade.</p>
       <p>Dica: escreva um <b>apelido</b> com as suas palavras, como "a do pão de queijo". O apelido é seu, fica guardado e ajuda a reconhecer a empresa sem gastar consulta.</p>
       <table>
         <thead><tr><th scope="col">Fica no seu computador</th><th scope="col">Não fica</th></tr></thead>
@@ -242,11 +253,14 @@
       <h2>9. Páginas oficiais</h2>
       <p>Consultadas em janeiro de 2027. As do Google e do WhatsApp podem mudar.</p>
       <ul>
-        <li><a href="https://developers.google.com/maps/billing-and-pricing/pricing" target="_blank" rel="noopener">Preços do Google Maps Platform</a></li>
-        <li><a href="https://developers.google.com/maps/billing-and-pricing/manage-costs" target="_blank" rel="noopener">Como controlar os custos e colocar limites</a></li>
-        <li><a href="https://developers.google.com/maps/demo-key" target="_blank" rel="noopener">Maps Demo Key, a chave sem cartão</a></li>
-        <li><a href="https://developers.google.com/maps/documentation/places/web-service/policies" target="_blank" rel="noopener">Regras da Places API: o que pode guardar e como dar crédito</a></li>
-        <li><a href="https://cloud.google.com/maps-platform/terms" target="_blank" rel="noopener">Termos do Google Maps Platform</a></li>
+        <li><a href="https://developers.google.com/maps/billing-and-pricing/pricing?hl=pt-br" target="_blank" rel="noopener">Preços do Google Maps Platform</a></li>
+        <li><a href="https://developers.google.com/maps/billing-and-pricing/billing-overview?hl=pt-br" target="_blank" rel="noopener">Faturamento e teste grátis</a></li>
+        <li><a href="https://developers.google.com/maps/billing-and-pricing/manage-costs?hl=pt-br" target="_blank" rel="noopener">Como controlar os custos</a></li>
+        <li><a href="https://developers.google.com/maps/documentation/places/web-service/usage-and-billing?hl=pt-br" target="_blank" rel="noopener">Como colocar a trava por dia ("Ajustar cota")</a></li>
+        <li><a href="https://developers.google.com/maps/demo-key?hl=pt-br" target="_blank" rel="noopener">Chave de teste, sem cartão</a> e <a href="https://cloud.google.com/terms/maps-platform/demo-project-terms" target="_blank" rel="noopener">o contrato dela</a> (em inglês)</li>
+        <li><a href="https://developers.google.com/maps/documentation/places/web-service/get-api-key?hl=pt-br" target="_blank" rel="noopener">Como criar a chave normal</a></li>
+        <li><a href="https://developers.google.com/maps/documentation/places/web-service/policies?hl=pt-br" target="_blank" rel="noopener">Regras da Places API: o que pode guardar e como dar crédito</a></li>
+        <li><a href="https://cloud.google.com/maps-platform/terms" target="_blank" rel="noopener">Termos do Google Maps Platform</a> e <a href="https://cloud.google.com/terms/aup" target="_blank" rel="noopener">usos proibidos</a> (em inglês)</li>
         <li><a href="https://faq.whatsapp.com/5913398998672934" target="_blank" rel="noopener">WhatsApp: link que abre a conversa com o texto pronto</a></li>
         <li><a href="https://whatsappbusiness.com/policy/" target="_blank" rel="noopener">WhatsApp Business: regras para mensagens</a></li>
       </ul>
