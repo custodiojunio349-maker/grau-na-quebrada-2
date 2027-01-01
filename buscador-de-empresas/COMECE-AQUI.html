@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comece aqui: Buscador de Empresas</title>
+  <link rel="stylesheet" href="tela/estilo.css">
+  <link rel="stylesheet" href="tela/ajuda.css">
+</head>
+<body>
+  <div class="toldo" aria-hidden="true"></div>
+
+  <main class="largura guia">
+    <h1>Comece aqui</h1>
+    <p>O Buscador de Empresas acha empresas da sua região que não têm site cadastrado no Google e ajuda você a organizar o contato com elas. Ele roda só no seu computador.</p>
+    <p>Dá para treinar hoje mesmo, sem chave do Google e sem pagar nada. Faça as partes 1 e 2 agora e deixe o resto para depois.</p>
+
+    <nav aria-label="Partes do guia">
+      <ol>
+        <li><a href="#instalar">Instalar</a></li>
+        <li><a href="#treinar">Treinar no modo de exemplo</a></li>
+        <li><a href="#custos">Quanto custa e como não pagar sem querer</a></li>
+        <li><a href="#chave">Conseguir a chave do Google</a></li>
+        <li><a href="#dia-a-dia">Usar no dia a dia</a></li>
+        <li><a href="#whatsapp">Cuidados com o WhatsApp</a></li>
+        <li><a href="#guardado">O que fica guardado</a></li>
+        <li><a href="#problemas">Se algo der errado</a></li>
+        <li><a href="#fontes">Páginas oficiais</a></li>
+      </ol>
+    </nav>
+
+    <section id="instalar">
+      <h2>1. Instalar</h2>
+      <p>Só precisa fazer uma vez.</p>
+
+      <h3>Primeiro, instale o Node.js</h3>
+      <p>O Node.js é um programa gratuito. É ele que faz o Buscador funcionar no seu computador.</p>
+      <ol class="passos">
+        <li>Abra <a href="https://nodejs.org/pt-br/download" target="_blank" rel="noopener">nodejs.org/pt-br/download</a>.</li>
+        <li>Clique em <b>Instalador Windows (.msi)</b>.</li>
+        <li>Abra o arquivo baixado. Clique em <b>Next</b>, aceite os termos e continue até <b>Install</b>. No final, clique em <b>Finish</b>. Não precisa mudar nenhuma opção.</li>
+      </ol>
+
+      <h3>Depois, tire os arquivos do ZIP</h3>
+      <p>O ZIP é uma pasta compactada. O programa não funciona enquanto estiver lá dentro.</p>
+      <ol class="passos">
+        <li>Clique no arquivo ZIP com o lado direito do mouse e escolha <b>Propriedades</b>. Se aparecer a caixinha <b>Desbloquear</b>, marque e clique em <b>OK</b>. Isso avisa ao Windows que você confia neste arquivo. Não apareceu? Pode seguir.</li>
+        <li>Clique de novo no ZIP com o lado direito, escolha <b>Extrair Tudo</b> e depois <b>Extrair</b>.</li>
+      </ol>
+
+      <h3>Por fim, abra o programa</h3>
+      <ol class="passos">
+        <li>Entre na pasta <b>buscador-de-empresas</b> e clique duas vezes em <b>Iniciar</b>.</li>
+        <li>O Windows pode perguntar se você quer mesmo abrir, porque ainda não conhece o programa. Clique em <b>Executar</b>. Se a tela for azul, com o título "O Windows protegeu o computador", clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</li>
+        <li>Abre uma janela preta e, logo depois, a tela do programa no navegador. A janela preta é o programa trabalhando: deixe aberta enquanto usa. Para desligar, feche a janela preta.</li>
+      </ol>
+    </section>
+
+    <section id="treinar">
+      <h2>2. Treinar no modo de exemplo</h2>
+      <p>O programa começa no modo de exemplo. As empresas são inventadas e o Google não é usado. Faça este teste inteiro uma vez, para conhecer cada botão.</p>
+      <ol class="passos">
+        <li>Na aba <b>Buscar</b>, os campos já vêm preenchidos. Clique em <b>Buscar</b>.</li>
+        <li>Leia a linha de resumo. Ela conta quantas empresas ficaram de fora e por quê: já têm site, estão sem telefone ou não estão ativas.</li>
+        <li>Toda empresa chega com o status <b>Verificar</b>, porque ela pode ter um site e só não ter cadastrado. Clique em <b>Procurar site no Google</b> para ver como é a conferência.</li>
+        <li>Volte e clique em <b>Não achei site</b>. O status muda para <b>A contatar</b> e a mensagem aparece.</li>
+        <li>O botão da mensagem ainda está fechado, porque faltam duas coisas. A primeira é o seu nome: clique em <b>Ir para Configurações</b>, escreva o nome e clique em <b>Salvar</b>.</li>
+        <li>Volte para <b>Buscar</b> e escreva uma observação sobre a empresa. Agora o botão abre.</li>
+        <li>Clique em <b>Abrir o WhatsApp com o texto</b>. No exemplo, o WhatsApp pede para você escolher uma conversa: escolha a sua mesma. O texto aparece pronto e só vai se você enviar.</li>
+        <li>Volte para o programa. A empresa virou <b>Contatada</b>, o contador do alto marca 1 de 10 e o botão sumiu, para você não repetir o contato.</li>
+        <li>Faça o mesmo com a <b>Oficina do Tonho</b>. O telefone dela é fixo, então o programa sugere ligar.</li>
+        <li>Escolha outra empresa e mude o status para <b>Não quer contato</b>. Ela some. Aperte a tecla F5, busque de novo e veja que ela não volta.</li>
+      </ol>
+      <p>Terminou? Em <b>Configurações</b>, o botão <b>Limpar a lista de exemplo</b> apaga o treino.</p>
+    </section>
+
+    <section id="custos">
+      <h2>3. Quanto custa e como não pagar sem querer</h2>
+      <p>O programa é grátis. Quem pode cobrar é o Google, pelas consultas que você faz a ele.</p>
+      <table>
+        <thead><tr><th scope="col">O que você faz</th><th scope="col">Quanto conta</th></tr></thead>
+        <tbody>
+          <tr><td>Buscar empresas (traz até 20)</td><td>1 consulta</td></tr>
+          <tr><td>Buscar mais 20</td><td>1 consulta</td></tr>
+          <tr><td>Ver nome e telefone de uma empresa da sua lista</td><td>1 consulta</td></tr>
+          <tr><td>Abrir o Google Maps ou o WhatsApp, anotar, mudar o status</td><td>Não conta</td></tr>
+        </tbody>
+      </table>
+      <p>Todo mês, o Google dá 1.000 buscas grátis e mais 1.000 consultas de nome e telefone grátis. Se a sua chave tiver cartão e você passar disso, cada busca a mais custa US$ 0,035 e cada consulta de nome e telefone a mais custa US$ 0,02. Conferi esses preços em janeiro de 2027. Antes de cadastrar um cartão, veja a <a href="https://developers.google.com/maps/billing-and-pricing/pricing?hl=pt-br" target="_blank" rel="noopener">tabela atual do Google</a>.</p>
+      <p>Algumas páginas do Google em português ainda falam em US$ 200 grátis por mês. Esse crédito acabou em fevereiro de 2025. Siga a tabela.</p>
+
+      <h3>As três travas</h3>
+      <ol class="passos">
+        <li><b>Chave de teste, sem cartão.</b> É a melhor para começar. Quando as 100 consultas do dia acabam, ela para e volta no dia seguinte, sem cobrar nada.</li>
+        <li><b>Trava do programa.</b> Ele para sozinho em 30 consultas por dia e 900 por mês. O alto da tela mostra quanto você já usou. Se você usar o programa em dois computadores, cada um conta separado.</li>
+        <li><b>Trava no Google.</b> Quando passar para a chave com cartão, coloque também um limite de 32 por dia no painel do Google. O passo a passo está na parte 4.</li>
+      </ol>
+      <p class="alerta">O "alerta de orçamento" do Google não é uma trava. Ele só manda um e-mail: as consultas continuam, e a cobrança também.</p>
+    </section>
+
+    <section id="chave">
+      <h2>4. Conseguir a chave do Google</h2>
+      <p>A chave é como uma senha que diz ao Google quem está consultando. Sem ela, o programa mostra só as empresas inventadas.</p>
+
+      <h3>Opção A: chave de teste, sem cartão (comece por esta)</h3>
+      <p>Com ela você descobre, sem gastar nada, se o programa acha boas empresas na sua região.</p>
+      <ol class="passos">
+        <li>Abra a página da <a href="https://developers.google.com/maps/demo-key?hl=pt-br" target="_blank" rel="noopener">chave de demonstração do Google</a> (Maps Demo Key) e clique em <b>Receber uma chave de demonstração</b>.</li>
+        <li>Entre com a sua conta pessoal do Google, a do Gmail, e aceite os termos. A chave aparece na hora. Ela é uma linha comprida de letras e números: copie.</li>
+        <li>No programa, abra <b>Configurações</b>, cole em <b>Cole a chave aqui</b> e clique em <b>Salvar e testar a chave</b>.</li>
+        <li>Se a chave funcionar, o programa passa sozinho para o modo real.</li>
+      </ol>
+      <p class="alerta"><b>Esta chave é só para testar.</b> O contrato do Google proíbe usar ela no trabalho de verdade. Quando o teste der certo, passe para a opção B, que também tem uma parte grátis.</p>
+
+      <h3>Opção B: chave normal, com cartão (para trabalhar)</h3>
+      <p>Antes de cadastrar o cartão, saiba três coisas:</p>
+      <ul>
+        <li>A primeira conta no Google Cloud começa em um teste grátis de até 90 dias, que não cobra o cartão. Quando o teste acaba, as buscas param até você aceitar a conta paga. A parte grátis de todo mês continua depois disso.</li>
+        <li>O Google pode pedir um pagamento adiantado, uma vez só, para ativar a conta. O valor aparece na tela e vira crédito para usar depois. Não quer pagar? Pare ali e continue no modo de exemplo.</li>
+        <li>Não crie várias contas para ganhar mais consultas grátis. O Google proíbe.</li>
+      </ul>
+      <p>Faça todos os passos antes de colar a chave no programa. O passo 6 é o que protege você de cobrança.</p>
+      <ol class="passos">
+        <li>Abra o <a href="https://console.cloud.google.com/projectcreate?hl=pt-br" target="_blank" rel="noopener">painel do Google Cloud</a>, entre com a sua conta e crie um projeto. Pode chamar de "Buscador".</li>
+        <li>Abra o <a href="https://console.cloud.google.com/projectselector/billing?hl=pt-br" target="_blank" rel="noopener">Faturamento</a>, escolha o projeto e cadastre o cartão. O Google pede isso até para quem só vai usar a parte grátis.</li>
+        <li>Abra a <a href="https://console.cloud.google.com/apis/library/places.googleapis.com?hl=pt-br" target="_blank" rel="noopener">Places API (New)</a>, que também aparece como <b>API Places (nova)</b>, e clique em <b>Ativar</b>.</li>
+        <li>Abra <a href="https://console.cloud.google.com/projectselector/google/maps-apis/credentials?hl=pt-br" target="_blank" rel="noopener">Chaves e credenciais</a>, clique em <b>Criar credenciais</b> e escolha <b>Chave de API</b>.</li>
+        <li>Abra a lista <b>Selecionar restrições de API</b> e deixe marcada só a <b>Places API (New)</b>. Assim, quem pegar a sua chave não consegue usar em outros serviços. Clique em <b>Criar</b> e copie a chave.</li>
+        <li><b>Coloque a trava.</b> Abra <a href="https://console.cloud.google.com/project/_/google/maps-apis/quotas?hl=pt-br" target="_blank" rel="noopener">Cotas</a> e escolha a <b>Places API (New)</b>. Procure os limites por dia (per day) de <b>SearchText</b> e de <b>GetPlace</b>. Em cada um, marque a caixinha, clique em <b>Editar</b>, escreva <b>32</b> e clique em <b>Enviar solicitação</b>. São no máximo 992 por mês, abaixo das 1.000 grátis.</li>
+        <li>Espere 5 minutos e confira se os dois limites mostram 32. Só então cole a chave no programa, em <b>Configurações</b>. Ela entra no lugar da chave de teste.</li>
+      </ol>
+      <p>Durante o teste grátis, o botão <b>Editar</b> da trava pode ficar apagado. Tudo bem, porque o teste não cobra. No dia em que aceitar a conta paga, coloque a trava antes de voltar a usar o programa.</p>
+      <p>O painel do Google muda de vez em quando. Se um botão tiver outro nome, procure o mais parecido.</p>
+
+      <h3>Cuide da sua chave</h3>
+      <p>Não mande a chave para ninguém, nem em foto da tela. Se ela vazar, apague no painel do Google e crie outra.</p>
+    </section>
+
+    <section id="dia-a-dia">
+      <h2>5. Usar no dia a dia</h2>
+      <ol class="passos">
+        <li>Abra <b>Minha lista</b> e clique em <b>Retorno para hoje</b>. Comece por quem já conhece você.</li>
+        <li>Na aba <b>Buscar</b>, escreva a cidade, o bairro e o tipo de negócio. Se existir outra cidade com o mesmo nome, escreva também o estado, como em "Santa Luzia, MG".</li>
+        <li>Em cada empresa, procure o site. Olhe também o Instagram e o Facebook dela. Depois clique em <b>Não achei site</b> ou em <b>Já tem site</b>.</li>
+        <li>Escreva a observação e confira como a mensagem ficou.</li>
+        <li>Mande a mensagem ou ligue. São até 10 contatos por dia, somando WhatsApp e ligação.</li>
+        <li>Quando a empresa responder, mude o status, anote o que vocês combinaram e marque a <b>Data de retorno</b>.</li>
+      </ol>
+
+      <h3>Como escrever uma boa observação</h3>
+      <p>Ela precisa mostrar que você olhou para aquela empresa. "Passei aí na frente ontem e a fila do pão de queijo estava enorme!" é boa. "Gostei da sua empresa" é fraca, porque serve para qualquer uma.</p>
+
+      <h3>O que cada status quer dizer</h3>
+      <table>
+        <thead><tr><th scope="col">Status</th><th scope="col">Quando usar</th></tr></thead>
+        <tbody>
+          <tr><td>Verificar</td><td>A empresa acabou de chegar. Falta conferir se ela tem site.</td></tr>
+          <tr><td>A contatar</td><td>Você conferiu e não achou site.</td></tr>
+          <tr><td>Contatada</td><td>Você já mandou mensagem ou ligou.</td></tr>
+          <tr><td>Interessada</td><td>Ela gostou da ideia.</td></tr>
+          <tr><td>Fechou</td><td>Virou cliente.</td></tr>
+          <tr><td>Não quer contato</td><td>Ela pediu para parar. Some das buscas e da lista. Se foi engano, ela está no filtro "Não quer contato" da sua lista.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Como o programa evita contato repetido</h3>
+      <p>Depois de um contato, o botão fica fechado. Ele só volta no dia que você marcar em <b>Data de retorno</b>. Abriu o WhatsApp e não enviou? Clique em <b>Não enviei: desfazer</b> no mesmo dia.</p>
+    </section>
+
+    <section id="whatsapp">
+      <h2>6. Cuidados com o WhatsApp</h2>
+      <p>O programa só abre a conversa com o texto pronto. Quem lê, muda e envia é você, uma mensagem de cada vez.</p>
+      <p>Mesmo assim, existe um risco. O WhatsApp pede que empresas só escrevam para quem aceitou receber mensagens. Se muita gente bloquear ou denunciar você, a sua conta pode ser limitada ou bloqueada. Para diminuir esse risco:</p>
+      <ul>
+        <li>Quando der, ligue ou passe na empresa primeiro e pergunte se pode mandar uma mensagem.</li>
+        <li>Mande poucas mensagens, cada uma com uma observação de verdade.</li>
+        <li>Se não responderem, não insista no dia seguinte.</li>
+        <li>Se pedirem para parar, marque <b>Não quer contato</b> na hora.</li>
+      </ul>
+      <p>O Google também proíbe usar o serviço dele para propaganda em massa. É mais um motivo para o programa não ter envio automático.</p>
+    </section>
+
+    <section id="guardado">
+      <h2>7. O que fica guardado</h2>
+      <p>O Google só deixa guardar o código de cada empresa. Por isso o nome, o endereço e o telefone aparecem na tela e somem quando você fecha ou atualiza a página. Para ver de novo, use o botão <b>Ver nome e telefone</b> na sua lista.</p>
+      <p>Pela mesma regra, não copie esses dados para uma planilha nem para as anotações. O que a própria empresa contar para você, como o nome do dono ou outro telefone, pode anotar à vontade.</p>
+      <p>Dica: escreva um <b>apelido</b> com as suas palavras, como "a do pão de queijo". O apelido é seu, fica guardado e ajuda a reconhecer a empresa sem gastar consulta.</p>
+      <table>
+        <thead><tr><th scope="col">Fica no seu computador</th><th scope="col">Não fica</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Código da empresa, o que você digitou na busca, status, apelido, anotações, observações, data de retorno e dia de cada contato. Também o seu nome, os seus textos, a sua chave e a contagem de consultas.</td>
+            <td>Nome, categoria, endereço, telefone e site da empresa.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Cópia de segurança</h3>
+      <ol class="passos">
+        <li>Feche a janela preta do programa.</li>
+        <li>Abra uma pasta qualquer, clique na barra de endereço no alto, escreva <code>%USERPROFILE%</code> e aperte Enter.</li>
+        <li>Copie a pasta <b>BuscadorDeEmpresas</b> para um pen drive. Para usar em outro computador, coloque essa pasta no mesmo lugar lá.</li>
+      </ol>
+      <p>Não mande essa pasta para ninguém, porque a sua chave está dentro dela.</p>
+    </section>
+
+    <section id="problemas">
+      <h2>8. Se algo der errado</h2>
+      <details>
+        <summary>A tela não abriu no navegador</summary>
+        <p>Com a janela preta aberta, abra o navegador, escreva <code>127.0.0.1:4777</code> na barra de endereço e aperte Enter.</p>
+      </details>
+      <details>
+        <summary>A janela preta diz que falta o Node.js</summary>
+        <p>Instale o Node.js como na parte 1. Se você acabou de instalar e o aviso continua, reinicie o computador e abra o <b>Iniciar</b> de novo.</p>
+      </details>
+      <details>
+        <summary>O Windows não deixa abrir o Iniciar</summary>
+        <p>Apague a pasta que você extraiu, faça o passo do <b>Desbloquear</b> no arquivo ZIP (parte 1) e extraia de novo.</p>
+        <p>Se ainda não abrir, entre na pasta do programa, clique na barra de endereço no alto, escreva <code>cmd</code> e aperte Enter. Na janela preta, escreva <code>node codigo\iniciar.mjs</code> e aperte Enter.</p>
+      </details>
+      <details>
+        <summary>Apareceu "O programa está desligado"</summary>
+        <p>A janela preta foi fechada. Abra o <b>Iniciar</b> de novo e depois atualize a página com F5.</p>
+      </details>
+      <details>
+        <summary>O Google não reconheceu a minha chave</summary>
+        <p>Copie a chave inteira, sem espaços. Se ela for da opção B, confira se a Places API (New) está ativada e espere 5 minutos, porque as mudanças demoram um pouco para valer.</p>
+      </details>
+      <details>
+        <summary>Apareceu a trava de segurança</summary>
+        <p>Você chegou ao limite do dia ou do mês, e o programa parou para você não ser cobrado. A conta do Google vira à meia-noite da Califórnia, por isso o limite do dia volta de madrugada no Brasil. O aviso mostra a hora.</p>
+      </details>
+      <details>
+        <summary>O nome e o telefone das empresas sumiram</summary>
+        <p>É assim mesmo: eles somem quando a página é fechada ou atualizada. Veja a parte 7.</p>
+      </details>
+      <details>
+        <summary>A busca trouxe pouca coisa</summary>
+        <p>O Google mostra no máximo 60 empresas por busca. Procure bairro por bairro e use nomes simples de negócio, como "salão de beleza" ou "oficina mecânica".</p>
+      </details>
+      <details>
+        <summary>O WhatsApp diz que o número não existe</summary>
+        <p>Nem todo celular tem WhatsApp. Clique em <b>Não enviei: desfazer</b> e ligue para a empresa.</p>
+      </details>
+      <details>
+        <summary>Uma empresa que eu já tinha marcado apareceu de novo</summary>
+        <p>Às vezes o Google troca o código de uma empresa, e ela parece nova. É raro. Marque o status de novo.</p>
+      </details>
+    </section>
+
+    <section id="fontes">
+      <h2>9. Páginas oficiais</h2>
+      <p>Consultadas em janeiro de 2027. As do Google e do WhatsApp podem mudar.</p>
+      <ul>
+        <li><a href="https://developers.google.com/maps/billing-and-pricing/pricing?hl=pt-br" target="_blank" rel="noopener">Preços do Google Maps Platform</a></li>
+        <li><a href="https://developers.google.com/maps/billing-and-pricing/billing-overview?hl=pt-br" target="_blank" rel="noopener">Faturamento e teste grátis</a></li>
+        <li><a href="https://developers.google.com/maps/billing-and-pricing/manage-costs?hl=pt-br" target="_blank" rel="noopener">Como controlar os custos</a></li>
+        <li><a href="https://developers.google.com/maps/documentation/places/web-service/usage-and-billing?hl=pt-br" target="_blank" rel="noopener">Como colocar a trava por dia ("Ajustar cota")</a></li>
+        <li><a href="https://developers.google.com/maps/demo-key?hl=pt-br" target="_blank" rel="noopener">Chave de teste, sem cartão</a> e <a href="https://cloud.google.com/terms/maps-platform/demo-project-terms" target="_blank" rel="noopener">o contrato dela</a> (em inglês)</li>
+        <li><a href="https://developers.google.com/maps/documentation/places/web-service/get-api-key?hl=pt-br" target="_blank" rel="noopener">Como criar a chave normal</a></li>
+        <li><a href="https://developers.google.com/maps/documentation/places/web-service/policies?hl=pt-br" target="_blank" rel="noopener">Regras da Places API: o que pode guardar e como dar crédito</a></li>
+        <li><a href="https://cloud.google.com/maps-platform/terms" target="_blank" rel="noopener">Termos do Google Maps Platform</a> e <a href="https://cloud.google.com/terms/aup" target="_blank" rel="noopener">usos proibidos</a> (em inglês)</li>
+        <li><a href="https://faq.whatsapp.com/5913398998672934" target="_blank" rel="noopener">WhatsApp: link que abre a conversa com o texto pronto</a></li>
+        <li><a href="https://whatsappbusiness.com/policy/" target="_blank" rel="noopener">WhatsApp Business: regras para mensagens</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
