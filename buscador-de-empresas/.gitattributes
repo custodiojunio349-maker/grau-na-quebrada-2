@@ -1,0 +1,2 @@
+# O Windows precisa deste arquivo com o fim de linha dele (CRLF).
+*.bat -text

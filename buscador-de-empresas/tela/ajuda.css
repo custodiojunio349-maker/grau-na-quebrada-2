@@ -1,0 +1,31 @@
+/* Só para a página COMECE-AQUI.html. As cores e as letras vêm do estilo.css. */
+.guia { max-width: 46rem; padding-bottom: 4rem; }
+.guia h1 { font-size: 2.1rem; }
+.guia h2 { margin: 0; }
+.guia h3 { margin-top: 1.9rem; }
+.guia p, .guia ul { margin-top: .75rem; }
+.guia ul { margin-bottom: 0; padding-left: 1.3rem; }
+.guia ul li { margin-top: .35rem; }
+.guia section { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--linha); scroll-margin-top: .5rem; }
+
+.guia nav { display: block; margin-top: 1.5rem; padding: 1rem 1.25rem; border-radius: 14px; background: var(--papel); }
+.guia nav ol { margin: 0; padding-left: 1.4rem; columns: 2 16rem; }
+.guia nav li { padding-block: .15rem; }
+.guia nav a { padding: 0; border-radius: 3px; color: var(--principal); text-decoration: underline; }
+.guia nav a:hover { background: none; }
+
+/* Passos numerados */
+.passos { margin: .9rem 0 0; padding: 0; list-style: none; counter-reset: passo; }
+.passos li { position: relative; margin-top: .8rem; padding-left: 2.6rem; counter-increment: passo; }
+.passos li::before {
+  content: counter(passo); position: absolute; top: -.1rem; left: 0; width: 1.8rem; height: 1.8rem;
+  border-radius: 50%; background: var(--principal); color: #fff; font-weight: 600; font-size: .95rem; line-height: 1.8rem; text-align: center;
+}
+
+.guia table { width: 100%; margin-top: 1rem; border-collapse: collapse; background: var(--papel); }
+.guia :is(th, td) { padding: .6rem .8rem; border: 1px solid var(--linha); text-align: left; vertical-align: top; }
+.guia th { background: var(--papel-google); font-size: .92rem; }
+
+.guia details { margin-top: .6rem; padding: .7rem 1rem; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--papel); }
+.guia summary { font-weight: 600; cursor: pointer; }
+.guia code { padding: .1rem .35rem; border-radius: 4px; background: #e2e9e8; }

@@ -1,0 +1,14 @@
+{
+  "name": "buscador-de-empresas",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Encontra empresas da região sem site e organiza o contato com elas. Roda só no seu computador.",
+  "type": "module",
+  "scripts": {
+    "start": "node codigo/iniciar.mjs",
+    "test": "node --test testes/regras.teste.mjs testes/servidor.teste.mjs testes/tela.teste.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
